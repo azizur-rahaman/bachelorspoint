@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "1006897395200",
+    "project_id": "new-hope-371a5",
+    "storage_bucket": "new-hope-371a5.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1006897395200:android:afbf25406a5827852d4ae5",
+        "android_client_info": {
+          "package_name": "app.quantumsoftwares.xyz.bachelorspoint"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1006897395200-kbs3n8dttmbf66h6mntvg6atoklhep2m.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAvw2exDQ1ZdGeHG2KayPekHHVWaG46IaM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1006897395200-kbs3n8dttmbf66h6mntvg6atoklhep2m.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
