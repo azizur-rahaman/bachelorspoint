@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
 class MessProvider with ChangeNotifier {
-  MessModel _messModel = MessModel(messId: '', name: '', manager: [], members: []);
+  MessModel _messModel = MessModel(messId: '', name: '', totalDeposit: 0, totalMeal: 0, totalBazar: 0, manager: [], members: []);
 
 
   MessModel get messModel => _messModel;

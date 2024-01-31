@@ -1,10 +1,9 @@
 import 'package:bachelorspoint/config/color_manager.dart';
 import 'package:bachelorspoint/porviders/user_provider.dart';
-import 'package:bachelorspoint/resources/auth_methods.dart';
-import 'package:bachelorspoint/screens/add_view.dart';
+import 'package:bachelorspoint/screens/add_data_view.dart';
 import 'package:bachelorspoint/screens/dash_board_view.dart';
-import 'package:bachelorspoint/screens/feed_view.dart';
 import 'package:bachelorspoint/screens/profile_view.dart';
+import 'package:bachelorspoint/screens/social_media/feed_view.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
@@ -16,13 +15,13 @@ class HomeView extends StatefulWidget {
 }
 
 class _HomeViewState extends State<HomeView> {
-  int _page = 0;
+  int _page = 0; //! for testing make _page = 0
   late PageController pageController; // for tabs animation
   UserProvider? userProvider;
   @override
   void initState() {
     super.initState();
-    pageController = PageController();
+    pageController = PageController(initialPage: 0); //! for Testing remove initialPage = 2
 
   }
 
@@ -55,7 +54,7 @@ class _HomeViewState extends State<HomeView> {
           children: [
             DashboardView(),
             FeedView(),
-            AddView(),
+            AddDataView(),
             ProfileView(),
             ProfileView(),
           ],

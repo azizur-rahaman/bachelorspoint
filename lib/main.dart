@@ -3,6 +3,7 @@ import 'package:bachelorspoint/firebase_options.dart';
 import 'package:bachelorspoint/porviders/login_options_provider.dart';
 import 'package:bachelorspoint/porviders/login_provider.dart';
 import 'package:bachelorspoint/porviders/mess_provider.dart';
+import 'package:bachelorspoint/porviders/personal_info_provider.dart';
 import 'package:bachelorspoint/porviders/sign_up_provider.dart';
 import 'package:bachelorspoint/porviders/user_provider.dart';
 import 'package:bachelorspoint/porviders/welcome_provider.dart';
@@ -26,6 +27,7 @@ void main() async{
       ChangeNotifierProvider(create: (_) => WelcomeProvider()),
       ChangeNotifierProvider(create: (_) => UserProvider()),
       ChangeNotifierProvider(create: (_) => MessProvider()),
+      ChangeNotifierProvider(create: (_) => PersonalInfoProvider()),
     ],
     builder: (context, child) => const BachelorsPoint(),
    

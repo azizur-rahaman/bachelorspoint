@@ -1,4 +1,5 @@
 import 'package:bachelorspoint/porviders/mess_provider.dart';
+import 'package:bachelorspoint/porviders/personal_info_provider.dart';
 import 'package:bachelorspoint/porviders/user_provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
@@ -12,6 +13,9 @@ class InitData{
       _user.refreshUser();
       MessProvider _messProvider = Provider.of<MessProvider>(context, listen: false);
       _messProvider.refreshMessModel();
+
+      PersonalInfoProvider _personalInfoProvider = Provider.of<PersonalInfoProvider>(context, listen: false);
+      _personalInfoProvider.refreshMessModel();
     }
 
   }

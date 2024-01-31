@@ -11,11 +11,10 @@ class DashboardView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    final _provider = context.watch<UserProvider>();
+    final _userProvider = context.watch<UserProvider>();
     final messProvider = context.watch<MessProvider>();
     
-    return 
-    messProvider.messModel.name.isNotEmpty
+    return messProvider.messModel.name.isNotEmpty
     ? MessFoundView()
     : NoMessFoundWidget();
 

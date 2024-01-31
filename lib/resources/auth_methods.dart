@@ -8,6 +8,8 @@ import 'package:fluttertoast/fluttertoast.dart';
 class AuthMethods {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
+  static String uid = FirebaseAuth.instance.currentUser!.uid;
+
 
   // get user details
   Future<UserModel> getUserDetails() async {

@@ -1,24 +1,59 @@
 import 'package:bachelorspoint/config/app_theme.dart';
 import 'package:bachelorspoint/config/color_manager.dart';
 import 'package:bachelorspoint/porviders/mess_provider.dart';
+import 'package:bachelorspoint/porviders/personal_info_provider.dart';
+import 'package:bachelorspoint/resources/firestore_methods.dart';
+import 'package:bachelorspoint/utils/icon_data.dart';
+import 'package:bachelorspoint/widgets/submit_btn.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
-import 'package:syncfusion_flutter_charts/charts.dart';
-import 'package:syncfusion_flutter_charts/sparkcharts.dart';
 
 const PROFILE_CIRCLE_AVATAR = "https://yt3.googleusercontent.com/ytc/AIf8zZScUXLv7bt13CTq64XgWmqc5Zr6wfj9bhRiaypLbg=s900-c-k-c0x00ffffff-no-rj";
-class MessFoundView extends StatelessWidget {
+
+
+class MessFoundView extends StatefulWidget {
   const MessFoundView({super.key});
+
+  @override
+  State<MessFoundView> createState() => _MessFoundViewState();
+}
+
+class _MessFoundViewState extends State<MessFoundView> {
+
+  bool startOffMealBtnLoading = false;
+
+  updateOffMealBtnLoading(){
+    setState(() {
+      startOffMealBtnLoading = !startOffMealBtnLoading;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final _messProvider = context.watch<MessProvider>();
+    final personalInfoProvider = context.watch<PersonalInfoProvider>();
 
+    // Mess Balance Info Calculation
+    var messName = _messProvider.messModel.name;
+    var mBalance = _messProvider.messModel.totalDeposit - _messProvider.messModel.totalBazar;
+    var mTotalDeposit = _messProvider.messModel.totalDeposit;
+    var mTotalBazar = _messProvider.messModel.totalBazar;
+    var mTotalMeal = _messProvider.messModel.totalMeal;
+    var mMealRate = mTotalBazar / mTotalMeal;
+     
+    // Personal Info Calculation
+    var pMeal = personalInfoProvider.currentUserInfo.meal;
+    var pDeposit = personalInfoProvider.currentUserInfo.deposit;
+    var pCost = (pMeal != null && mMealRate != null) ? (pMeal * mMealRate) : 0;
+    var pBalance = pDeposit! - pCost?? 0;
+
+    
     return Scaffold(
       appBar: AppBar(
-        leading: Icon(FontAwesomeIcons.bars),
+      
         backgroundColor: ColorManager.thirdColor,
        
         actions: [
@@ -34,9 +69,11 @@ class MessFoundView extends StatelessWidget {
             padding: EdgeInsets.all(20.w),
             child: Column(
               children: [
-                _buildMessInfoAndDetails(messProvider: _messProvider),
+                _buildMessInfoAndDetails(messName: messName, mBalance: mBalance, mTotalDeposit: mTotalDeposit, mTotalBazar: mTotalBazar, mTotalMeal: mTotalMeal, mMealRate: mMealRate),
                 SizedBox(height: 20),
-                _buildMealRateChart(messProvider: _messProvider),
+                _buildTodayTotalMeal(messProvider: _messProvider),
+                SizedBox(height: 20.h),
+                _buildPersonalInfoArea(personalInfoProvider: personalInfoProvider, meal: pMeal, pDeposit: pDeposit, pBalance: pBalance),
               ],
             ),
           ),
@@ -46,9 +83,9 @@ class MessFoundView extends StatelessWidget {
 
   }
 
-  _buildMessInfoAndDetails({required messProvider}){
+  _buildMessInfoAndDetails({required String messName, required var mBalance, required var mTotalDeposit, required var mTotalBazar, required var mTotalMeal, required var mMealRate}){
     return Container(
-      height: 290.h,
+      height: 270.h,
       width: double.maxFinite,
       padding: EdgeInsets.all(15.w),
       decoration: BoxDecoration(
@@ -58,16 +95,16 @@ class MessFoundView extends StatelessWidget {
 
       child: Column(
           children: [
-            _buildMessTitleInfoBar(messName: messProvider.messModel.name),
+            _buildMessTitleInfoBar(messName: messName),
             SizedBox(height: 10.h),
 
-            _buildMessInfoIconAndLevelContainer(icon: Icons.paid, title: "Balance", currentBalance: "0.00"),
-            _buildMessInfoIconAndLevelContainer(icon: Icons.paid, title: "Total Deposit", currentBalance: "0.00"),
-            _buildMessInfoIconAndLevelContainer(icon: Icons.paid, title: "Total Bazar", currentBalance: "0.00"),
-            _buildMessInfoIconAndLevelContainer(icon: Icons.paid, title: "Total Meal", currentBalance: "0.00"),
-            _buildMessInfoIconAndLevelContainer(icon: Icons.paid, title: "Total Meal Cost", currentBalance: "0.00"),
-            _buildMessInfoIconAndLevelContainer(icon: Icons.paid, title: "Meal Rate", currentBalance: "0.00"),
-            _buildMessInfoIconAndLevelContainer(icon: Icons.paid, title: "Other Cost Per Person", currentBalance: "0.00"),
+            _buildMessInfoIconAndLevelContainer(icon: AppIconData.balance, title: "Balance", currentBalance: mBalance),
+            _buildMessInfoIconAndLevelContainer(icon: AppIconData.deposit, title: "Total Deposit", currentBalance: mTotalDeposit),
+            _buildMessInfoIconAndLevelContainer(icon: AppIconData.shopping, title: "Total Bazar", currentBalance: mTotalBazar),
+            _buildMessInfoIconAndLevelContainer(icon: AppIconData.meal, title: "Total Meal", currentBalance: mTotalMeal),
+            // _buildMessInfoIconAndLevelContainer(icon: AppIconData.cost, title: "Total Meal Cost", currentBalance: "0.00"),
+            _buildMessInfoIconAndLevelContainer(icon: AppIconData.rate, title: "Meal Rate", currentBalance: mMealRate),
+            // _buildMessInfoIconAndLevelContainer(icon: AppIconData.other, title: "Other Cost Per Person", currentBalance: "0.00"),
 
           ],
       ),
@@ -75,9 +112,53 @@ class MessFoundView extends StatelessWidget {
     );
   }
 
-  _buildMealRateChart({required messProvider}){
+  _buildTodayTotalMeal({required messProvider}){
     return Container(
-      height: 220.h,
+      height: 190.h,
+      width: double.maxFinite,
+      padding: EdgeInsets.only(top: 15.h, bottom: 0, left: 15.w, right: 15.w),
+      decoration: BoxDecoration(
+        color: ColorManager.thirdColorDark,
+        borderRadius: BorderRadius.circular(20.w)
+      ),
+
+      child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Text("Now Total Meal", style: textThemeCustom.labelLarge?.copyWith(color: Colors.black)),
+            SizedBox(height: 20.h),
+            Container(
+              height: 70.h,
+              width: 70.h,
+              decoration: BoxDecoration(
+                color: ColorManager.secondary,
+                borderRadius: BorderRadius.circular(100.w),
+              ),
+              child: Center(
+                // members list can be empty
+                child: Text((messProvider.messModel.members.isEmpty? '1' : messProvider.messModel.members.length + 1).toString(), style: textThemeCustom.headlineLarge?.copyWith(color: Colors.white)),
+              ),
+            ),
+          SizedBox(height: 10.h),
+          SubmitBtnWidget(
+            onPressed: () async{
+              updateOffMealBtnLoading();
+              // await FireStoreMethods().addOffMeal(offMeal: 1, context: context);
+              Fluttertoast.showToast(msg: "Coming soon");
+              updateOffMealBtnLoading();
+            },
+            title: "Off Meal", 
+            color: Colors.black,height: 45.h, width: double.maxFinite, startLoading: startOffMealBtnLoading),
+          ],
+      ),
+
+    );
+  }
+
+  _buildPersonalInfoArea({required personalInfoProvider, required var meal, required var pDeposit, required var pBalance}){
+    
+    return Container(
+      height: 270.h,
       width: double.maxFinite,
       padding: EdgeInsets.only(top: 15.h, bottom: 0),
       decoration: BoxDecoration(
@@ -102,18 +183,18 @@ class MessFoundView extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _buildPersonalInfoBox(),
+                _buildPersonalInfoBox(title: "Meal", icon: AppIconData.meal, data: meal ?? "0.00"),
                 SizedBox(width: 10.w),
-                _buildPersonalInfoBox(),
+                _buildPersonalInfoBox(title: "Deposit", icon: AppIconData.deposit, data: pDeposit?? "0.00"),
               ]),
               
               SizedBox(height: 10.h),
               Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _buildPersonalInfoBox(),
+                _buildPersonalInfoBox(title: "Cost", icon: AppIconData.cost, data: meal?? "0.00"),
                 SizedBox(width: 10.w),
-                _buildPersonalInfoBox(),
+                _buildPersonalInfoBox(title: "Balance", icon: AppIconData.balance, data: pBalance ?? "0.00"),
               ])
               ],
             ),
@@ -123,11 +204,6 @@ class MessFoundView extends StatelessWidget {
 
     );
   }
-
-
-
-
-
 
   _buildMessTitleInfoBar({String? messImageUrl, required String messName}){
     return Row(
@@ -159,25 +235,21 @@ class MessFoundView extends StatelessWidget {
             
            
             SizedBox(
-              width: 230.w,
+              width: 210.w,
               height: 40,
               child: ListTile(title: Text(title),
               leading: Icon(icon, size: 30),
               
+              
               )),
 
-              Text(": $currentBalance"),
+              Text(": ${currentBalance.runtimeType == double? currentBalance.toStringAsFixed(2) : currentBalance}"),
       ],
     );
   }
 
-
-
-
-
 // widgets
-
-_buildPersonalInfoBox(){
+_buildPersonalInfoBox({required String title, required IconData icon, required var data}){
   return Container(
     height: 90,
     width: 140.w,
@@ -192,12 +264,14 @@ padding: EdgeInsets.all(10.w),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text("Meal", style: textThemeCustom.titleMedium?.copyWith(fontSize: 14.sp, color: Colors.black45)),
-            Icon(Icons.food_bank)
+            Text(title, style: textThemeCustom.titleMedium?.copyWith(fontSize: 14.sp, color: Colors.black45)),
+            Icon(icon)
           ],
         ),
        
-        Text("24", style: textThemeCustom.bodyMedium)
+        Text(
+          data.runtimeType == double? data.toStringAsFixed(2) : data.toString(), style: textThemeCustom.bodyMedium,
+          overflow: TextOverflow.ellipsis)
       ],
     ),
   );
