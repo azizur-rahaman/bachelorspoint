@@ -139,7 +139,7 @@ updateIndex(){
           InkWell(
             onTap: updateIndex,
             child:
-          buildPrimaryButton(title: "Next", startLoading: false),),
+          buildPrimaryButtonNoAnimation(title: "Next", startLoading: false),),
           SizedBox(height: 20.h),
         ],
       ),

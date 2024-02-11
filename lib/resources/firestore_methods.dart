@@ -1,21 +1,24 @@
 import 'dart:typed_data';
 
 import 'package:bachelorspoint/models/mess_model.dart';
-import 'package:bachelorspoint/models/personal_info_model.dart';
+import 'package:bachelorspoint/models/notification_model.dart';
 import 'package:bachelorspoint/models/post.dart';
 import 'package:bachelorspoint/porviders/mess_provider.dart';
+import 'package:bachelorspoint/porviders/personal_info_provider.dart';
+import 'package:bachelorspoint/porviders/user_provider.dart';
+import 'package:bachelorspoint/resources/auth_methods.dart';
 import 'package:bachelorspoint/resources/storage_methods.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 
 class FireStoreMethods {
-  FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  String userId = FirebaseAuth.instance.currentUser!.uid;
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   DocumentReference<Map<String,dynamic>> userDocSnap = FirebaseFirestore.instance.collection('users').doc(FirebaseAuth.instance.currentUser!.uid);
   CollectionReference mess = FirebaseFirestore.instance.collection("messList");
 
@@ -30,7 +33,7 @@ Future<bool> joinMess({required String messId, required String password})async{
       if(docSnap['messPassword'] == password){
   
           await mess.doc(messId).update({
-            'members' : FieldValue.arrayUnion([userId]),
+            'members' : FieldValue.arrayUnion([AuthMethods.uid]),
           });
 
           await userDocSnap.update({
@@ -54,6 +57,7 @@ Future<bool> joinMess({required String messId, required String password})async{
 Future<bool> createMess({required String name, required String messId, required String password, required BuildContext context})async{
     
     MessProvider messProvider = Provider.of<MessProvider>(context, listen: false);
+    UserProvider userProvider = Provider.of<UserProvider>(context, listen: false);
     DocumentSnapshot docSnap = await mess.doc(messId).get();
     
     
@@ -71,20 +75,24 @@ Future<bool> createMess({required String name, required String messId, required 
           }
 
           
-          MessModel _messModel = MessModel(name: name, messId: messId, totalDeposit: 0, totalMeal: 0, totalBazar: 0, manager: [userId], members: []);
+          MessModel _messModel = MessModel(name: name, messId: messId, messPassword: password, totalDeposit: 0, totalMeal: 0, totalBazar: 0, manager: [AuthMethods.uid], members: []);
 
           debugPrint("2 ------>");
 
           await mess.doc(messId).set(_messModel.toJson()); // set data to firebase
-
+          
           debugPrint("3 ------>");
           userDocSnap.update({
             'messId': messId,
           });
           debugPrint("4 ------>");
+
           await messProvider.refreshMessModel();
+          await userProvider.refreshUser();
+          
           debugPrint("5 ------>");
           Fluttertoast.showToast(msg: "Success", textColor: Colors.green, backgroundColor: null);
+          
           return true;
       } on FirebaseException catch (e){
         Fluttertoast.showToast(msg: e.message.toString());
@@ -97,7 +105,7 @@ Future<bool> createMess({required String name, required String messId, required 
 
   }
 
-Future<bool> addBazar({required num bazar, required BuildContext context}) async{
+Future<bool> addBazar({required num amount, required BuildContext context,  required String docId}) async{
 
   final messProvider = Provider.of<MessProvider>(context, listen: false);
   DocumentSnapshot userSnap = await userDocSnap.get();
@@ -117,10 +125,12 @@ Future<bool> addBazar({required num bazar, required BuildContext context}) async
 
     if(messDocSnap.exists){  // Info exist then update
       await refMess.update({
-        'totalBazar' : alreadyBazarHave + bazar,
+        'totalBazar' : alreadyBazarHave + amount,
       });
     }
     
+      await deleteRequest(messId: messId, docId: docId);
+      
       messProvider.refreshMessModel();
       Fluttertoast.showToast(msg: "success", textColor: Colors.green);
       return true;
@@ -131,7 +141,7 @@ Future<bool> addBazar({required num bazar, required BuildContext context}) async
     Fluttertoast.showToast(msg: error.toString());
   }
 
-  return true;
+  return false;
 
 }
 
@@ -170,53 +180,59 @@ Future<bool> addOffMeal({required num offMeal, required BuildContext context}) a
     Fluttertoast.showToast(msg: error.toString());
   }
 
-  return true;
+  return false;
 
 }
 
 
-
-Future<bool> addMeal({required double meal, required BuildContext context}) async{
+Future<bool> addMeal({required num meal, required BuildContext context, required String userId, required String messId,  required String docId}) async{
 
   final messProvider = Provider.of<MessProvider>(context, listen: false);
-  final personalInfoProvider = Provider.of<MessProvider>(context, listen: false);
-  DocumentSnapshot userSnap = await userDocSnap.get();
+  final personalInfoProvider = Provider.of<PersonalInfoProvider>(context, listen: false);
 
   try{
     
-    String messId = userSnap['messId'];
-
+    
     DocumentReference refMess = mess.doc(messId);
     DocumentReference refPersonalInfo = refMess.collection("userPersonalInfoList").doc(userId);
-    DocumentSnapshot snapPersonalInfo = await refPersonalInfo.get();
 
-    num alreadyMealHave = 0.0;
+    DocumentSnapshot? snapPersonalDoc = await refPersonalInfo.get();
+    Map<String,dynamic>? docData = snapPersonalDoc.data() as Map<String,dynamic>?;
 
-    if(snapPersonalInfo.exists){
-        alreadyMealHave = await snapPersonalInfo['meal'];
-    }
+    if(docData != null){
+      num alreadyMealhave = docData['meal'] ?? 0;
+          debugPrint(docData.toString());
 
-    if(snapPersonalInfo.exists){  // Info exist then update
-      await refPersonalInfo.update({
-        'meal' : alreadyMealHave + meal,
-        'lastMealAddDate' : DateTime.now(),
-      });
-    }else { // if not exist that means he/she is new, so set the value
-        PersonalInfoModel _personalInfoModel = PersonalInfoModel(
-          deposit: 0, lastDepositDate: Timestamp.now(), meal: meal, lastMealAddDate: Timestamp.now()
-        );
-        await refPersonalInfo.set(
-          _personalInfoModel.toJson()
-        );
+         if(docData.containsKey('deposit')){
+            await refPersonalInfo.update({
+            'meal' : alreadyMealhave + meal,
+            'lastMealRequestDate' : DateTime.now(),
+            });
+         }else{
+            await refPersonalInfo.set({
+            'meal' : alreadyMealhave + meal,
+            'lastmealRequestDate' : DateTime.now(),
+            });
+         }
+
+    }else {
+        
+        await refPersonalInfo.set({
+        'meal' :  meal,
+        'lastMealRequestDate' : DateTime.now(),
+        });
+    
     }
 
       // updating messInfo
       DocumentSnapshot snap = await refMess.get();
-      num alreadyTotalDeposit = snap['totalMeal'] ?? 0;
+      num alreadyTotalMeal = snap['totalMeal'] ?? 0;
 
       await refMess.update({
-        'totalMeal' : alreadyTotalDeposit + meal,
+        'totalMeal' : alreadyTotalMeal + meal,
       });
+      
+      await deleteRequest(messId: messId, docId: docId);
 
       messProvider.refreshMessModel();
       personalInfoProvider.refreshMessModel();
@@ -228,42 +244,48 @@ Future<bool> addMeal({required double meal, required BuildContext context}) asyn
     Fluttertoast.showToast(msg: error.toString());
   }
 
-  return true;
+  return false;
 
 }
 
-Future<bool> addDeposit({required num deposit, required BuildContext context}) async{
-  
+
+Future<bool> addDeposit({required num deposit, required BuildContext context, required String userId, required String messId,  required String docId}) async{
+
   final messProvider = Provider.of<MessProvider>(context, listen: false);
-  final personalInfoProvider = Provider.of<MessProvider>(context, listen: false);
-  DocumentSnapshot userSnap = await userDocSnap.get();
+  final personalInfoProvider = Provider.of<PersonalInfoProvider>(context, listen: false);
 
   try{
     
-    String messId = userSnap['messId'];
-
+    
     DocumentReference refMess = mess.doc(messId);
     DocumentReference refPersonalInfo = refMess.collection("userPersonalInfoList").doc(userId);
-    DocumentSnapshot snapPersonalInfo = await refPersonalInfo.get();
 
-    num alreadyMealHave = 0.0;
+    DocumentSnapshot? snapPersonalDoc = await refPersonalInfo.get();
+    Map<String,dynamic>? docData = snapPersonalDoc.data() as Map<String,dynamic>?;
 
-    if(snapPersonalInfo.exists){
-        alreadyMealHave = await snapPersonalInfo['meal'];
-    }
+    if(docData != null){
+      num alreadyDeposithave = docData['deposit'] ?? 0;
+          debugPrint(docData.toString());
 
-    if(snapPersonalInfo.exists){  // Info exist then update
-      await refPersonalInfo.update({
-        'deposit' : alreadyMealHave + deposit,
-        'lastDepositDate' : DateTime.now(),
-      });
-    }else { // if not exist that means he/she is new, so set the value
-        PersonalInfoModel _personalInfoModel = PersonalInfoModel(
-          deposit: deposit, lastDepositDate: Timestamp.now(), meal: 0, lastMealAddDate: Timestamp.now()
-        );
-        await refPersonalInfo.set(
-          _personalInfoModel.toJson()
-        );
+         if(docData.containsKey('meal')){
+            await refPersonalInfo.update({
+            'deposit' : alreadyDeposithave + deposit,
+            'lastDepositRequestDate' : DateTime.now(),
+            });
+         }else{
+            await refPersonalInfo.set({
+            'deposit' : alreadyDeposithave + deposit,
+            'lastDepositRequestDate' : DateTime.now(),
+            });
+         }
+
+    }else {
+        
+        await refPersonalInfo.set({
+        'deposit' :  deposit,
+        'lastDepositRequestDate' : DateTime.now(),
+        });
+    
     }
 
       // updating messInfo
@@ -274,6 +296,8 @@ Future<bool> addDeposit({required num deposit, required BuildContext context}) a
         'totalDeposit' : alreadyTotalDeposit + deposit,
       });
 
+      await deleteRequest(messId: messId, docId: docId);
+
       messProvider.refreshMessModel();
       personalInfoProvider.refreshMessModel();
       Fluttertoast.showToast(msg: "success", textColor: Colors.green);
@@ -284,12 +308,60 @@ Future<bool> addDeposit({required num deposit, required BuildContext context}) a
     Fluttertoast.showToast(msg: error.toString());
   }
 
-  return true;
+  return false;
+
 }
 
 
+Future<bool> addRequest({required num amount, required BuildContext context, required String requestedTo}) async{
+
+  final messProvider = Provider.of<MessProvider>(context, listen: false);
+  UserProvider userProvider = Provider.of<UserProvider>(context, listen: false);
+  DocumentSnapshot userSnap = await userDocSnap.get();
+
+  try{
+    
+    String messId = userSnap['messId'];
+
+    DocumentReference refMess = mess.doc(messId);
+    DocumentReference refRequest = refMess.collection("userRequest").doc(const Uuid().v1());
+    IconData icon = FontAwesomeIcons.person;
+
+    RequestNotificationModel model = RequestNotificationModel(userName: userProvider.user.name, photoUrl: userProvider.user.photoUrl, userId: AuthMethods.uid, messId: messId, userEmail: userProvider.user.email, requestedTo: requestedTo, amount: amount);
+        
+    await refRequest.set(model.toJson());
+
+    Fluttertoast.showToast(msg: "success", textColor: Colors.green);
+    return true;
+  } on FirebaseException catch (e){
+    Fluttertoast.showToast(msg: e.toString());
+  }catch (error){
+    Fluttertoast.showToast(msg: error.toString());
+  }
+
+  return false;
+
+}
 
 
+Future<bool> deleteRequest({required String messId, required String docId}) async{
+
+  try{
+    
+    DocumentReference refMess = mess.doc(messId);
+    await refMess.collection("userRequest").doc(docId).delete();
+
+    Fluttertoast.showToast(msg: "success", textColor: Colors.green);
+    return true;
+  } on FirebaseException catch (e){
+    Fluttertoast.showToast(msg: e.toString());
+  }catch (error){
+    Fluttertoast.showToast(msg: error.toString());
+  }
+
+  return false;
+
+}
 
 
 //? For social media
@@ -425,3 +497,126 @@ Future<bool> addDeposit({required num deposit, required BuildContext context}) a
   }
 
 }
+
+
+
+
+
+
+
+
+
+
+
+//! Not Use previous functions
+
+
+
+
+// Future<bool> addMealRequest({required double meal, required BuildContext context}) async{
+
+//   final messProvider = Provider.of<MessProvider>(context, listen: false);
+//   final personalInfoProvider = Provider.of<MessProvider>(context, listen: false);
+//   DocumentSnapshot userSnap = await userDocSnap.get();
+
+//   try{
+    
+//     String messId = userSnap['messId'];
+
+//     DocumentReference refMess = mess.doc(messId);
+//     DocumentReference refRequest = refMess.collection("userRequest").doc(userId);
+//     DocumentSnapshot? snapRequestDoc = await refRequest.get();
+//     Map<String,dynamic>? docData = snapRequestDoc.data() as Map<String,dynamic>?;
+
+
+    
+
+//     if(docData != null){
+//       num alreadyMealhave = docData['meal'] ?? 0;
+          
+//          if(docData.containsKey('deposit')){
+//             await refRequest.update({
+//             'meal' : alreadyMealhave + meal,
+//             'lastMealRequestDate' : DateTime.now(),
+//             });
+//          }else {
+//             await refRequest.set({
+//             'meal' : alreadyMealhave + meal,
+//             'lastMealRequestDate' : DateTime.now(),
+//             });
+//          }
+
+//     }else {
+        
+//         await refRequest.set({
+//         'meal' :  meal,
+//         'lastMealRequestDate' : DateTime.now(),
+//         });
+    
+//     }
+
+
+//       Fluttertoast.showToast(msg: "success", textColor: Colors.green);
+//       return true;
+//   } on FirebaseException catch (e){
+//     Fluttertoast.showToast(msg: e.toString());
+//   }catch (error){
+//     Fluttertoast.showToast(msg: error.toString());
+//   }
+
+//   return true;
+
+// }
+
+// Future<bool> addDepositRequest({required num deposit, required BuildContext context}) async{
+  
+//   final messProvider = Provider.of<MessProvider>(context, listen: false);
+//   final personalInfoProvider = Provider.of<MessProvider>(context, listen: false);
+//   DocumentSnapshot userSnap = await userDocSnap.get();
+
+//   try{
+    
+    
+//     String messId = userSnap['messId'];
+
+//     DocumentReference refMess = mess.doc(messId);
+//     DocumentReference refRequest = refMess.collection("userRequest").doc(userId);
+//     DocumentSnapshot? snapRequestDoc = await refRequest.get();
+//     Map<String,dynamic>? docData = snapRequestDoc.data() as Map<String,dynamic>?;
+
+//     if(docData != null){
+//       num alreadyDeposithave = docData['deposit'] ?? 0;
+//           debugPrint(docData.toString());
+
+//          if(docData.containsKey('meal')){
+//             await refRequest.update({
+//             'deposit' : alreadyDeposithave + deposit,
+//             'lastDepositRequestDate' : DateTime.now(),
+//             });
+//          }else{
+//             await refRequest.set({
+//             'deposit' : alreadyDeposithave + deposit,
+//             'lastDepositRequestDate' : DateTime.now(),
+//             });
+//          }
+
+//     }else {
+        
+//         await refRequest.set({
+//         'deposit' :  deposit,
+//         'lastDepositRequestDate' : DateTime.now(),
+//         });
+    
+//     }
+
+//       Fluttertoast.showToast(msg: "success", textColor: Colors.green);
+//       return true;
+//   } on FirebaseException catch (e){
+//     Fluttertoast.showToast(msg: e.toString());
+//   }catch (error){
+//     Fluttertoast.showToast(msg: error.toString());
+//   }
+
+//   return true;
+// }
+

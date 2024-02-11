@@ -3,8 +3,10 @@ import 'package:bachelorspoint/config/color_manager.dart';
 import 'package:bachelorspoint/porviders/mess_provider.dart';
 import 'package:bachelorspoint/porviders/personal_info_provider.dart';
 import 'package:bachelorspoint/resources/firestore_methods.dart';
+import 'package:bachelorspoint/screens/notification_view.dart';
 import 'package:bachelorspoint/utils/icon_data.dart';
 import 'package:bachelorspoint/widgets/submit_btn.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -33,22 +35,24 @@ class _MessFoundViewState extends State<MessFoundView> {
 
   @override
   Widget build(BuildContext context) {
-    final _messProvider = context.watch<MessProvider>();
+    final messProvider = context.watch<MessProvider>();
     final personalInfoProvider = context.watch<PersonalInfoProvider>();
+      
 
     // Mess Balance Info Calculation
-    var messName = _messProvider.messModel.name;
-    var mBalance = _messProvider.messModel.totalDeposit - _messProvider.messModel.totalBazar;
-    var mTotalDeposit = _messProvider.messModel.totalDeposit;
-    var mTotalBazar = _messProvider.messModel.totalBazar;
-    var mTotalMeal = _messProvider.messModel.totalMeal;
-    var mMealRate = mTotalBazar / mTotalMeal;
+    var messName = messProvider.messModel.name;
+    var mBalance = messProvider.messModel.totalDeposit - messProvider.messModel.totalBazar;
+    var mTotalDeposit = messProvider.messModel.totalDeposit;
+    var mTotalBazar = messProvider.messModel.totalBazar;
+    var mTotalMeal = messProvider.messModel.totalMeal;
+    var mR = mTotalBazar / mTotalMeal;
+    var mMealRate = mR.runtimeType == double || mR.runtimeType == int ? (mTotalBazar / mTotalMeal) : 0.00;
      
     // Personal Info Calculation
     var pMeal = personalInfoProvider.currentUserInfo.meal;
     var pDeposit = personalInfoProvider.currentUserInfo.deposit;
-    var pCost = (pMeal != null && mMealRate != null) ? (pMeal * mMealRate) : 0;
-    var pBalance = pDeposit! - pCost?? 0;
+    var pCost = (pMeal != null) ? (pMeal * mMealRate) : 0;
+    var pBalance = (pDeposit??0) - pCost;
 
     
     return Scaffold(
@@ -57,9 +61,42 @@ class _MessFoundViewState extends State<MessFoundView> {
         backgroundColor: ColorManager.thirdColor,
        
         actions: [
-          Icon(FontAwesomeIcons.bell),
+          FirebaseFirestore.instance.collection('messList').doc(messProvider.messModel.messId).collection("userRequest").id.isEmpty
+          ? Container()
+          :
+          StreamBuilder(stream: FirebaseFirestore.instance.collection('messList').doc(messProvider.messModel.messId).collection("userRequest").snapshots() , builder: (_, snapshot){
+            
+            if(snapshot.data == null || snapshot.data?.docs.length == 0){
+                return IconButton(      
+                onPressed: () {
+                  Navigator.push(context, MaterialPageRoute(builder: (_) => NotificationView(messId: messProvider.messModel.messId, adminUserId: messProvider.messModel.manager[0])));
+                },
+            
+              icon: const Icon(FontAwesomeIcons.bell));
+            }else {
+                return Badge(
+                label: Text("${snapshot.data!.docs.length}", style: TextStyle(fontSize: 13.sp, color: Colors.white),),
+                largeSize: 21.sp,
+                child: IconButton(      
+                  onPressed: () {
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => NotificationView(messId: messProvider.messModel.messId, adminUserId: messProvider.messModel.manager[0])));
+                  },
+                
+                  icon: const Icon(FontAwesomeIcons.bell)),
+              );
+          
+            }
+            
+          
+          
+          }),
+          
           SizedBox(width: 20.w),
-          FaIcon(FontAwesomeIcons.message),
+          IconButton(
+            onPressed: () {
+              Fluttertoast.showToast(msg: "Coming Soon...");
+            },
+            icon: const FaIcon(FontAwesomeIcons.message)),
           SizedBox(width: 20.w),
           ],
       ),
@@ -70,10 +107,10 @@ class _MessFoundViewState extends State<MessFoundView> {
             child: Column(
               children: [
                 _buildMessInfoAndDetails(messName: messName, mBalance: mBalance, mTotalDeposit: mTotalDeposit, mTotalBazar: mTotalBazar, mTotalMeal: mTotalMeal, mMealRate: mMealRate),
-                SizedBox(height: 20),
-                _buildTodayTotalMeal(messProvider: _messProvider),
+                const SizedBox(height: 20),
+                _buildTodayTotalMeal(messProvider: messProvider),
                 SizedBox(height: 20.h),
-                _buildPersonalInfoArea(personalInfoProvider: personalInfoProvider, meal: pMeal, pDeposit: pDeposit, pBalance: pBalance),
+                _buildPersonalInfoArea(personalInfoProvider: personalInfoProvider, meal: pMeal, pDeposit: pDeposit, pBalance: pBalance, pCost: pCost),
               ],
             ),
           ),
@@ -155,7 +192,7 @@ class _MessFoundViewState extends State<MessFoundView> {
     );
   }
 
-  _buildPersonalInfoArea({required personalInfoProvider, required var meal, required var pDeposit, required var pBalance}){
+  _buildPersonalInfoArea({required personalInfoProvider, required var meal, required var pDeposit, required var pBalance, required var pCost}){
     
     return Container(
       height: 270.h,
@@ -192,9 +229,9 @@ class _MessFoundViewState extends State<MessFoundView> {
               Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _buildPersonalInfoBox(title: "Cost", icon: AppIconData.cost, data: meal?? "0.00"),
+                _buildPersonalInfoBox(title: "Cost", icon: AppIconData.cost, data: pCost?? "0.00"),
                 SizedBox(width: 10.w),
-                _buildPersonalInfoBox(title: "Balance", icon: AppIconData.balance, data: pBalance ?? "0.00"),
+                _buildPersonalInfoBox(title: "Balance", icon: AppIconData.balance, data: pBalance ?? 0.00),
               ])
               ],
             ),

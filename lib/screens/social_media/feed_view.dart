@@ -1,11 +1,13 @@
 import 'package:bachelorspoint/config/color_manager.dart';
 import 'package:bachelorspoint/screens/social_media/add_post_screen.dart';
+import 'package:bachelorspoint/widgets/place_holder_widgets.dart';
 import 'package:bachelorspoint/widgets/post_card.dart';
 import 'package:bachelorspoint/widgets/story_widget.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 
@@ -31,9 +33,17 @@ class _FeedViewState extends State<FeedView> {
                 height: 32,
               ),
                actions: [
-          Icon(FontAwesomeIcons.bell),
+          IconButton(
+            onPressed: () {
+              Fluttertoast.showToast(msg: "Coming Soon...");
+            },
+            icon: Icon(FontAwesomeIcons.bell)),
           SizedBox(width: 20.w),
-          FaIcon(FontAwesomeIcons.message),
+          IconButton(
+            onPressed: (){
+              Fluttertoast.showToast(msg: "Coming Soon...");
+            },
+            icon: FaIcon(FontAwesomeIcons.message)),
           SizedBox(width: 20.w),
           ],
             ),
@@ -44,9 +54,7 @@ class _FeedViewState extends State<FeedView> {
           builder: (context,
               AsyncSnapshot<QuerySnapshot<Map<String, dynamic>>> snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(
-                child: CircularProgressIndicator(),
-              );
+              return PlaceHolderWidget();
             }
             return Column(
               children: [

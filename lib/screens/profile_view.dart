@@ -1,11 +1,17 @@
 
 import 'package:bachelorspoint/config/app_theme.dart';
 import 'package:bachelorspoint/config/color_manager.dart';
+import 'package:bachelorspoint/porviders/mess_provider.dart';
+import 'package:bachelorspoint/porviders/personal_info_provider.dart';
 import 'package:bachelorspoint/porviders/user_provider.dart';
+import 'package:bachelorspoint/screens/welcome_page.dart';
+import 'package:bachelorspoint/utils/constants.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 
@@ -64,7 +70,6 @@ class ProfileView extends StatelessWidget {
   }
 
   _buildProfileImageSection({required UserProvider userProvider}) {
-    
     return Column(
       mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -78,7 +83,7 @@ class ProfileView extends StatelessWidget {
                 width: 150.w,
                 repeat: ImageRepeat.noRepeat,
                 alignment: Alignment.center,
-                imageUrl: userProvider.user.photoUrl ?? USER_AVATAR,
+                imageUrl: userProvider.user.photoUrl ?? DEFAULT_USER_AVATAR_NETWORK,
                 imageBuilder: (context, imageProvider) {
                   return Container(
                     width: 150.w,
@@ -138,7 +143,9 @@ class ProfileView extends StatelessWidget {
           icon: icon,
           label: Text(
             title,
-          
+            style: TextStyle(
+              color: Colors.black
+            ),
           ));
     }
 
@@ -163,9 +170,8 @@ class ProfileView extends StatelessWidget {
                 icon: SvgPicture.asset("assets/icons/user-regular.svg",
                     height: 24.w, width: 24.w),
                 onPressed: () async {
-                  
-                
-                  debugPrint("Edit Profile Pressed");
+                    Fluttertoast.showToast(msg: "Coming soon...");
+                    debugPrint("Edit Profile Pressed");
                 },
               ),
               SizedBox(height: 20.h),
@@ -175,23 +181,38 @@ class ProfileView extends StatelessWidget {
                 title: "Change Password",
                 icon: SvgPicture.asset("assets/icons/lock.svg",
                     height: 24.w, width: 24.w),
-                onPressed: () {
-              
+                onPressed: () {                    
+                    Fluttertoast.showToast(msg: "Coming soon...");              
                 },
               ),
               SizedBox(height: 20.h),
               iconBtn(
-                title: "Help/Contact",
+                title: "Feedback",
                 icon: const FaIcon(
                   Icons.help_outline,
                   color: Colors.black,
                   size: 24,
                 ),
                 onPressed: () {
-               
                   debugPrint("Help/Contact Pressed");
                 },
               ),
+
+              iconBtn(title: "Logout", 
+              icon: Icon(Icons.logout, color: Colors.red),
+              onPressed: () {
+                UserProvider userProvider = Provider.of<UserProvider>(context, listen: false);
+                MessProvider messProvider = Provider.of<MessProvider>(context, listen: false);
+                PersonalInfoProvider personalInfoProvider = Provider.of<PersonalInfoProvider>(context, listen: false);
+
+                multiProviderKey = GlobalKey();
+
+
+                
+
+                FirebaseAuth.instance.signOut();
+                Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => WelcomePage()), (route) => false);
+              })
             ],
           ),
         ),

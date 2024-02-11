@@ -39,11 +39,15 @@ class _PostCardState extends State<PostCard> {
           .doc(widget.snap['postId'])
           .collection('comments')
           .get();
-      commentLen = snap.docs.length;
+
+          setState(() {
+              commentLen = snap.docs.length;
+          });
+          
     } catch (err) {
       Fluttertoast.showToast(msg: err.toString());
     }
-    setState(() {});
+
   }
 
   deletePost(String postId) async {
@@ -187,7 +191,7 @@ class _PostCardState extends State<PostCard> {
                     },
                     child: const Icon(
                       Icons.favorite,
-                      color: Colors.white,
+                      color: Colors.red,
                       size: 100,
                     ),
                   ),
@@ -233,12 +237,16 @@ class _PostCardState extends State<PostCard> {
                   icon: const Icon(
                     Icons.send,
                   ),
-                  onPressed: () {}),
+                  onPressed: () {
+                    Fluttertoast.showToast(msg: "Coming Soon...");
+                  }),
               Expanded(
                   child: Align(
                 alignment: Alignment.bottomRight,
                 child: IconButton(
-                    icon: const Icon(Icons.bookmark_border), onPressed: () {}),
+                    icon: const Icon(Icons.bookmark_border), onPressed: () {
+                      Fluttertoast.showToast(msg: "Coming Soon...");
+                    }),
               ))
             ],
           ),

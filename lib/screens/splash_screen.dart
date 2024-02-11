@@ -1,11 +1,7 @@
-import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:bachelorspoint/config/app_theme.dart';
 import 'package:bachelorspoint/config/color_manager.dart';
 import 'package:bachelorspoint/resources/init_data.dart';
 import 'package:bachelorspoint/screens/authentication/authentication_cheker.dart';
-import 'package:bachelorspoint/screens/authentication/login_options/login_options_page.dart';
-import 'package:bachelorspoint/widgets/animated_text.dart';
-import 'package:bachelorspoint/widgets/build_primary_btn.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
@@ -22,18 +18,21 @@ class _SplashViewState extends State<SplashView> {
 
 
  @override
-  void initState() {
+  void initState() { 
     super.initState();
-
-    InitData.init(context: context); // if user logged in then initialize data first
+    loadData();
     splashScreen();
   }
+
+    loadData()async{
+      await InitData.init(context: context);
+    }
 
   splashScreen()async{
     await Future.delayed(const Duration(seconds: 3));
     
     if(context.mounted){
-    Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const AuthenticationChecker()));
+        Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const AuthenticationChecker()));
     }
   }
 
@@ -55,14 +54,20 @@ class _SplashViewState extends State<SplashView> {
     return Container(
       height: double.maxFinite,
       width: double.maxFinite,
-      decoration: BoxDecoration(color: ColorManager.thirdColor),
+      decoration: const BoxDecoration(color: ColorManager.thirdColor),
       child: Stack(children: [
         Align(
             alignment: Alignment.center,
             child: SvgPicture.asset("assets/images/bachelorspoint.svg",
                 height: 150.w, width: 150.w)),
+
+                Positioned(
+                  bottom: 30.h,
+                  left: 0,
+                  right: 0,
+                  child: Center(child: Text("A product of Quantumsoftwares", style: textThemeCustom.labelSmall?.copyWith(color: Colors.black),))),
         Positioned(
-            bottom: 60.h,
+            bottom: 70.h,
             left: 0,
             right: 0,
             child: Center(

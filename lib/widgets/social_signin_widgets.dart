@@ -3,8 +3,13 @@ import 'package:bachelorspoint/porviders/login_options_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
+
+  comingSoon(){
+    Fluttertoast.showToast(msg: "Coming soon...");
+  }
 
 Widget socialSignInWidgets(
     {required LoginOptionsProvider loginOptionsWatch,
@@ -20,8 +25,7 @@ Widget socialSignInWidgets(
           title: "Google",
           icon: "assets/icons/google-logo.svg",
           onPressed: () async {
-            loginOptionsWatch.signUpMethod = "Google";
-            await loginOptionsWatch.signInWithGoogle(context: context);
+            comingSoon();
           }),
 
       _buildSocialLoginBtn(
@@ -29,16 +33,13 @@ Widget socialSignInWidgets(
           title: "Facebook",
           icon: "assets/icons/facebook-logo.svg",
           onPressed: () async {
-            loginOptionsWatch.signUpMethod = "Facebook";
-            //! await loginOptionsWatch.signInWithFacebook(context: context);
-            debugPrint("Facebook");
+            comingSoon();
           }),
       _buildSocialLoginBtn(
           loginOptionsWatch: loginOptionsWatch,
           title: "Apple",
           onPressed: () {
-            loginOptionsWatch.signUpMethod = "Apple";
-            debugPrint("Apple");
+            comingSoon();
           })
 
       //facebook

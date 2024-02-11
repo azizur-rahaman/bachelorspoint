@@ -12,6 +12,11 @@ class PersonalInfoProvider with ChangeNotifier{
   List<PersonalInfoModel> get infoList => _infoModel;
   PersonalInfoModel get currentUserInfo => _currentUserInfo;
   
+  set makeNull(data){
+    _infoModel = [];
+    _currentUserInfo = PersonalInfoModel();
+  }
+
   Future<void> refreshMessModel() async{
 
     String uid = FirebaseAuth.instance.currentUser!.uid;
@@ -40,6 +45,9 @@ class PersonalInfoProvider with ChangeNotifier{
               _infoModel.add(pm);
             }
         }
+        
+        debugPrint(_infoModel.toString());
+        debugPrint(_currentUserInfo.toString());
 
         notifyListeners();
     }else if(userDocSnap.exists == false){

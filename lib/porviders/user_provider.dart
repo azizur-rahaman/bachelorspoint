@@ -6,9 +6,15 @@ class UserProvider with ChangeNotifier {
   UserModel _user = UserModel(name: '', email: '');
 
   UserModel get user => _user;
+  
+  set makeNull(data){
+    _user = UserModel(name: '', email: '');
+
+  }
+
 
   Future<void> refreshUser() async{
-    _user = await AuthMethods().getUserDetails();
+    _user = await AuthMethods().getUserDetails();    
     notifyListeners();
   }
 

@@ -1,3 +1,4 @@
+import 'package:bachelorspoint/config/color_manager.dart';
 import 'package:bachelorspoint/models/user_model.dart';
 import 'package:bachelorspoint/porviders/user_provider.dart';
 import 'package:bachelorspoint/resources/auth_methods.dart';
@@ -8,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 
+const String PERSON_IMAGE = "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=2940&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D";
 class CommentsScreen extends StatefulWidget {
   final postId;
   const CommentsScreen({Key? key, required this.postId}) : super(key: key);
@@ -49,9 +51,10 @@ class _CommentsScreenState extends State<CommentsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-
+        backgroundColor: ColorManager.thirdColor,
         title: const Text(
           'Comments',
+          style: TextStyle(color: Colors.black),
         ),
         centerTitle: false,
       ),
@@ -87,7 +90,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
           child: Row(
             children: [
               CircleAvatar(
-                backgroundImage: NetworkImage(user.photoUrl!),
+                backgroundImage: NetworkImage(user.photoUrl ?? PERSON_IMAGE),
                 radius: 18,
               ),
               Expanded(
@@ -106,7 +109,7 @@ class _CommentsScreenState extends State<CommentsScreen> {
                 onTap: () => postComment(
                   AuthMethods.uid,
                   user.name,
-                  user.photoUrl!,
+                  user.photoUrl?? PERSON_IMAGE,
                 ),
                 child: Container(
                   padding:

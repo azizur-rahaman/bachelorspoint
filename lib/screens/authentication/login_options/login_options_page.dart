@@ -8,12 +8,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bounce/flutter_bounce.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:provider/provider.dart';
 
 class LoginOptionsPage extends StatelessWidget {
   const LoginOptionsPage({super.key});
+
+  comingSoon(){
+    Fluttertoast.showToast(msg: "Coming soon...");
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,9 +42,12 @@ class LoginOptionsPage extends StatelessWidget {
               iconPath: "assets/icons/google-logo.svg",
               title: "Google",
               onPressed: () async {
-                debugPrint("Clicked!------------");
-                watch.signUpMethod = "Google";
-                await watch.signInWithGoogle(context: context);
+
+                comingSoon();
+
+                // debugPrint("Clicked!------------");
+                // watch.signUpMethod = "Google";
+                // await watch.signInWithGoogle(context: context);
               },
             ),
 
@@ -49,10 +57,12 @@ class LoginOptionsPage extends StatelessWidget {
               iconColor: Colors.blue,
               title: "Facebook",
               onPressed: () async {
-                debugPrint("facebook sign in cliecked----------");
-                watch.signUpMethod = "Facebook";
+                
+                comingSoon();
+                // debugPrint("facebook sign in cliecked----------");
+                // watch.signUpMethod = "Facebook";
 
-                //!! await watch.signInWithFacebook(context: context);
+                // //!! await watch.signInWithFacebook(context: context);
               },
             ),
             _buildSocialMediaBtn(
@@ -60,17 +70,18 @@ class LoginOptionsPage extends StatelessWidget {
               icon: FontAwesomeIcons.apple,
               iconColor: Colors.black,
               title: "Apple",
-              onPressed: () {},
+              onPressed: () {
+                comingSoon();
+              },
             ),
             SizedBox(height: 40.h),
             _makeOrSection(),
             SizedBox(height: 40.h),
-            Bounce(
-              onPressed: () {
+            InkWell(
+              onTap: () {
                 Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => LoginPage()));
               },
-              duration: const Duration(milliseconds: 300),
-              child: buildPrimaryButton(
+              child: buildPrimaryButtonNoAnimation(
                   title: "Sign In with Password", startLoading: false, noPadding : true),
             ),
             const Spacer(),

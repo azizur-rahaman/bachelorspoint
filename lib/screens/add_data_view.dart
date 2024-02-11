@@ -1,7 +1,10 @@
 import 'package:bachelorspoint/config/app_theme.dart';
 import 'package:bachelorspoint/config/color_manager.dart';
 import 'package:bachelorspoint/porviders/mess_provider.dart';
+import 'package:bachelorspoint/porviders/user_provider.dart';
+import 'package:bachelorspoint/resources/auth_methods.dart';
 import 'package:bachelorspoint/resources/firestore_methods.dart';
+import 'package:bachelorspoint/utils/constants.dart';
 import 'package:bachelorspoint/widgets/submit_btn.dart';
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -11,7 +14,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 
-const String PERSON_IMAGE = "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=2940&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D";
+const String PERSON_IMAGE = DEFAULT_USER_AVATAR_NETWORK;
 
 class AddDataView extends StatefulWidget {
   AddDataView({super.key});
@@ -94,8 +97,9 @@ class _AddDataViewState extends State<AddDataView> {
   @override
   Widget build(BuildContext context) {
 
+    final userProvider = context.watch<UserProvider>();
     final messProvider = context.watch<MessProvider>();
-
+    
     return Scaffold(
       body: SafeArea(child: SingleChildScrollView(
         child: Padding(
@@ -112,7 +116,7 @@ class _AddDataViewState extends State<AddDataView> {
 
 
               SizedBox(height: 20.h),
-              _buildAddMealorDepositSection(activeSection: activeSection, controller: _depositController),
+              _buildAddMealorDepositSection(activeSection: activeSection, controller: _depositController, messProvider: messProvider, userName: userProvider.user.name),
             ],
           ),
         ),
@@ -212,7 +216,7 @@ class _AddDataViewState extends State<AddDataView> {
               updateStartLoadingBazar();
 
                 try{
-                  await FireStoreMethods().addBazar(bazar: num.parse(_bazarController.text), context: context);
+                  await FireStoreMethods().addRequest(amount: num.parse(_bazarController.text), context: context, requestedTo: "bazar");
                 }catch (error){
                   Fluttertoast.showToast(msg: "Error fund: $error");
                 }
@@ -233,7 +237,7 @@ class _AddDataViewState extends State<AddDataView> {
 
 
 // Meal Add or Deposit Section
-  _buildAddMealorDepositSection({required TextEditingController controller, required int activeSection}){
+  _buildAddMealorDepositSection({required MessProvider messProvider, required TextEditingController controller, required int activeSection, required String userName}){
     return Container(
        height: 290.h,
       width: double.maxFinite,
@@ -247,8 +251,8 @@ class _AddDataViewState extends State<AddDataView> {
             _buildTitleMealOrDepositSection(),
             SizedBox(height: 20.h),
             activeSection == 1
-            ? _buildMealAddSection()
-            : _buildDepositAddSection(controller: controller),
+            ? _buildMealAddSection(messProvider: messProvider, userName: userName)
+            : _buildDepositAddSection(controller: controller, userId: AuthMethods.uid, userName: userName),
         ],
       ),
     );
@@ -267,70 +271,75 @@ class _AddDataViewState extends State<AddDataView> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [ 
-                      _buildActiveSection(index: 1, title: "Add your meals"),
+                      _buildActiveSection(index: 1, title: "Add meals"),
                       SizedBox(width: 10.w),
-                      _buildActiveSection(index: 2, title: "Deposit"),
+                      _buildActiveSection(index: 2, title: "Add Deposit"),
                     ],
                   )
               );
   }
 
 // Meal Add start
-  _buildMealAddSection(){
-  return Container(
-    
-    padding: EdgeInsets.symmetric(horizontal: 10.w),
-    child: Column(
-      children: [
-        const Text("Meal will be added to this person"),
-        
-        SizedBox(height: 20.h),
-        _buildProfileImageAndNameTile(imageUrl: PERSON_IMAGE, name: "Azizur"),
-        SizedBox(height: 20.h),
+  _buildMealAddSection({required MessProvider messProvider, required String userName}){
+    return _mealAddWidget(userId: AuthMethods.uid, userName: userName);
+  }
 
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-          _buildAddOrMinusBtn(onPressed: () {
-            decrementMeal();
-          }, icon: FontAwesomeIcons.minus),
+_mealAddWidget({required String userId, required String userName}) {
 
-          Container(
-            height: 30.h,
-            width: 75.h,
-            decoration: BoxDecoration(
-              color: ColorManager.primary,
-              borderRadius: BorderRadius.circular(10.w)
-            ),
-            child: Center(child: Text(meal.toString(), style: textThemeCustom.labelLarge?.copyWith(color: Colors.black),),),
+          return Container(
+          padding: EdgeInsets.symmetric(horizontal: 10.w),
+          child: Column(
+            children: [
+              const Text("Meal will be added to this person"),
+              
+              SizedBox(height: 20.h),
+              _buildProfileImageAndNameTile(imageUrl: PERSON_IMAGE, name: userName),
+              SizedBox(height: 20.h),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                _buildAddOrMinusBtn(onPressed: () {
+                  decrementMeal();
+                }, icon: FontAwesomeIcons.minus),
+
+                Container(
+                  height: 30.h,
+                  width: 75.h,
+                  decoration: BoxDecoration(
+                    color: ColorManager.primary,
+                    borderRadius: BorderRadius.circular(10.w)
+                  ),
+                  child: Center(child: Text(meal.toString(), style: textThemeCustom.labelLarge?.copyWith(color: Colors.black),),),
+                ),
+
+                _buildAddOrMinusBtn(
+                  onPressed: () {  
+                      incrementMeal();
+                  }, 
+                  icon: FontAwesomeIcons.plus),
+
+
+
+              ],),
+
+              SizedBox(height: 20.h),
+              SubmitBtnWidget(color: Colors.black, onPressed: () async{
+
+                updateStartLoading();
+                  try{
+                      await FireStoreMethods().addRequest(amount: meal, context: context, requestedTo: 'meal');
+                  }catch (error){
+                    Fluttertoast.showToast(msg: "Error fund: $error");
+                  }
+                updateStartLoading();
+
+              }, height: 40.h, width: double.maxFinite, startLoading: startLoading)
+
+            ],
           ),
+        );
 
-          _buildAddOrMinusBtn(
-            onPressed: () {  
-                incrementMeal();
-            }, 
-            icon: FontAwesomeIcons.plus),
-
-
-
-        ],),
-
-        SizedBox(height: 20.h),
-        SubmitBtnWidget(color: Colors.black, onPressed: () async{
-
-          updateStartLoading();
-            try{
-                await FireStoreMethods().addMeal(meal: meal, context: context);
-            }catch (error){
-              Fluttertoast.showToast(msg: "Error fund: $error");
-            }
-          updateStartLoading();
-
-        }, height: 40.h, width: double.maxFinite, startLoading: startLoading)
-
-      ],
-    ),
-  );
 }
 
 _buildAddOrMinusBtn({required IconData icon, required Function() onPressed}){
@@ -351,66 +360,64 @@ _buildAddOrMinusBtn({required IconData icon, required Function() onPressed}){
 
 
 // Deposit Start
-_buildDepositAddSection({required TextEditingController controller}){
-  return Container(
-      
-      padding: EdgeInsets.symmetric(horizontal: 10.w),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.start,
-        children: [
-          const Text("Deposit will be added to this person"),
-          SizedBox(height: 20.h),
-          _buildProfileImageAndNameTile(imageUrl: PERSON_IMAGE, name: " Azizur Rahaman"),
-          SizedBox(height: 10.h),
-
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
+_buildDepositAddSection({required TextEditingController controller, required String userId, required String userName}){
+    return Container(
+          padding: EdgeInsets.symmetric(horizontal: 10.w),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
             children: [
+              const Text("Deposit will be added to this person"),
+              SizedBox(height: 20.h),
+              _buildProfileImageAndNameTile(imageUrl: PERSON_IMAGE, name: userName),
+              SizedBox(height: 10.h),
 
-             Container(
-              height: 30.h,
-              width: 75.h,
-              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 2.h),
-              decoration: BoxDecoration(
-                color: ColorManager.primary,
-                borderRadius: BorderRadius.circular(10.w)
-              ),
-              child: 
-              Center(child: TextFormField(
-                controller: controller,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  border: InputBorder.none  
-                ),
-              )),
-              //Center(child: Text("12", style: textThemeCustom.labelLarge?.copyWith(color: Colors.black),),),
-            ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
 
-           
-          ],),
+                Container(
+                  height: 30.h,
+                  width: 75.h,
+                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 2.h),
+                  decoration: BoxDecoration(
+                    color: ColorManager.primary,
+                    borderRadius: BorderRadius.circular(10.w)
+                  ),
+                  child: 
+                  Center(child: TextFormField(
+                    controller: controller,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      border: InputBorder.none  
+                    ),
+                  )),
+                  //Center(child: Text("12", style: textThemeCustom.labelLarge?.copyWith(color: Colors.black),),),
+                ),          
+              ],),
 
-          SizedBox(height: 20.h),
-          SubmitBtnWidget(color: Colors.black, onPressed: () async{
-              
-              updateStartLoading();
+              SizedBox(height: 20.h),
 
-                try{
-                  await FireStoreMethods().addDeposit(deposit: num.parse(controller.text), context: context);
-                }catch (error){
-                  Fluttertoast.showToast(msg: "Error fund: $error");
-                }
+              SubmitBtnWidget( //! add deposit
+                color: Colors.black, onPressed: () async{
+                  
+                  updateStartLoading();
 
-              updateStartLoading();
+                    try{
+                      debugPrint("From deposit: ");
+                      await FireStoreMethods().addRequest(amount: num.parse(controller.text), context: context, requestedTo: 'deposit');
+                    }catch (error){
+                      Fluttertoast.showToast(msg: "Error fund: $error");
+                    }
 
-          }, height: 40.h, width: double.maxFinite, startLoading: startLoading,)
+                  updateStartLoading();
 
-        ],
-      ),
-    );
+              }, height: 40.h, width: double.maxFinite, startLoading: startLoading,)
+
+            ],
+          ),
+        );
 }
-
-
 
 // Active section
   _buildActiveSection({required index, required String title, Color? color, double? width}){
@@ -437,21 +444,19 @@ _buildDepositAddSection({required TextEditingController controller}){
 
 
 
-
-
 //! Universal
 
-_buildProfileImageAndNameTile({required String imageUrl, required String name}){
-  return Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              SizedBox(
-                height: 50.h, 
-                width: 50.h, 
-              child: CircleAvatar(backgroundImage: NetworkImage(imageUrl))),
-              SizedBox(width: 10.w),
-              Text(name, style: textThemeCustom.headlineSmall),
-            ],
-          );
-}
-}   
+  _buildProfileImageAndNameTile({required String imageUrl, required String name}){
+    return Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                SizedBox(
+                  height: 50.h, 
+                  width: 50.h, 
+                child: CircleAvatar(backgroundImage: NetworkImage(imageUrl))),
+                SizedBox(width: 10.w),
+                Text(name, style: textThemeCustom.headlineSmall),
+              ],
+            );
+  }
+}  

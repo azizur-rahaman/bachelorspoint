@@ -8,7 +8,7 @@ import 'package:bachelorspoint/porviders/sign_up_provider.dart';
 import 'package:bachelorspoint/porviders/user_provider.dart';
 import 'package:bachelorspoint/porviders/welcome_provider.dart';
 import 'package:bachelorspoint/screens/splash_screen.dart';
-import 'package:bachelorspoint/screens/welcome_page.dart';
+import 'package:bachelorspoint/utils/constants.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -17,9 +17,10 @@ import 'package:provider/provider.dart';
 void main() async{
 
   WidgetsFlutterBinding.ensureInitialized();
+  
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(MultiProvider(
-    
+    key: multiProviderKey,
     providers: [
       ChangeNotifierProvider(create: (_) => LoginProvider()),
       ChangeNotifierProvider(create: (_) => LoginOptionsProvider()),

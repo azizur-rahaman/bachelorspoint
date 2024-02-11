@@ -99,15 +99,11 @@ class _CreateMessViewState extends State<CreateMessView> {
               updateLoading();
 
               if(_nameController.text.isNotEmpty && _messidController.text.isNotEmpty && _passowrdController.text.isNotEmpty){
-                  bool result = await FireStoreMethods().createMess(name: _nameController.text, messId: _messidController.text, password: _passowrdController.text, context: context);
-
-                  if(result && context.mounted) {
-                    Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => const HomeView()), (route) => true);
-                  }
-
-              updateLoading();
+                  await FireStoreMethods().createMess(name: _nameController.text, messId: _messidController.text, password: _passowrdController.text, context: context);
+                updateLoading();
               }else {
                 Fluttertoast.showToast(msg: "Empty field found!");
+                updateLoading();
               }
             },
             child: buildPrimaryButtonNoAnimation(title: "Create Mess", startLoading: startLoading, noPadding: true),

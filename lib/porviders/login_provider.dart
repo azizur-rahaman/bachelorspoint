@@ -1,3 +1,4 @@
+import 'package:bachelorspoint/resources/init_data.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -11,6 +12,8 @@ class LoginProvider with ChangeNotifier {
       {required BuildContext context,
       required String email,
       required String password}) async {
+
+        
     try {
       startLoginFunc();
       FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
@@ -19,7 +22,7 @@ class LoginProvider with ChangeNotifier {
       if (result.user != null) {
         //add value to the userInfoModel
         if (context.mounted) {
-          await getDataFromDocAndInitHive(context: context, email: email);
+            await InitData.init(context: context);
         }
       }
     } on FirebaseAuthException catch (e){
@@ -32,6 +35,8 @@ class LoginProvider with ChangeNotifier {
     }
   }
 
+
+
   startLoginFunc() {
     startLogin = !startLogin;
     notifyListeners();
@@ -42,22 +47,4 @@ class LoginProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  getDataFromDocAndInitHive(
-      {required BuildContext context, required email}) async {
-    DocumentSnapshot<Map<String, dynamic>> result =
-        await FirebaseFirestore.instance.collection('users').doc(email).get();
-
-    //initializing to hive...
-
-
-    //initialize data to the global veriable
-
-    debugPrint("Data Initialization success..");
-
-    if (context.mounted) {
-      startLoginFunc();
-
-    }
-  }
-  // it's not working for firebase firestore [ permission/access ]
 }

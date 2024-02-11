@@ -32,7 +32,13 @@ class SubmitBtnWidget extends StatelessWidget {
             ? LoadingAnimationWidget.horizontalRotatingDots(
                 color: Colors.white, size: 30.w)
 
-                : icon ?? Text(title!, style: textThemeCustom.labelLarge?.copyWith(color: Colors.white)),
+                : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                  icon ?? Container(), 
+                  icon != null? SizedBox(width: 10.w) : Container(),
+
+                Text(title!, style: textThemeCustom.labelLarge?.copyWith(color: Colors.white))],),
                 ],
                ))
            

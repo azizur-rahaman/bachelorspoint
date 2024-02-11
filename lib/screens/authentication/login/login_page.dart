@@ -8,7 +8,6 @@ import 'package:bachelorspoint/screens/home_view.dart';
 import 'package:bachelorspoint/widgets/build_primary_btn.dart';
 import 'package:bachelorspoint/widgets/social_signin_widgets.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bounce/flutter_bounce.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
@@ -44,6 +43,10 @@ class _LoginPageState extends State<LoginPage> {
     _passwordController.dispose();
   }
 
+  comingSoon(){
+    Fluttertoast.showToast(msg: "Coming soon...");
+  }
+  
   @override
   Widget build(BuildContext context) {
     final watch = context.watch<LoginProvider>();
@@ -95,35 +98,31 @@ class _LoginPageState extends State<LoginPage> {
                       SizedBox(height: 10.h),
                       //login button
 
-                      isloginStart
-                          ? buildPrimaryButtonNoAnimation(
-                              title: "Login", startLoading: isloginStart, noPadding: true)
-                          : Bounce(
-                              onPressed: () async {
+                              InkWell(
+                              onTap: isloginStart? (){} : () async {
                                 startLogin();
 
                                 if (_formKey.currentState!.validate()) {
-                                  bool result = await AuthMethods().loginUser(email: _emailController.text, password: _passwordController.text);
+                                  bool result = await AuthMethods().loginUser(email: _emailController.text, password: _passwordController.text, context: context);
 
                                   if(result) debugPrint("Login sucess <----");
                                   if(context.mounted && result) {
-                                    Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => HomeView()));
+                                    Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => HomeView()), (route) => false);
                                   }
                                 }
                                 startLogin();
                               },
-                              duration: const Duration(milliseconds: 300),
-                              child: buildPrimaryButton(
+                              
+                              child: buildPrimaryButtonNoAnimation(
                                   title: "Login",
-                                  startLoading: watch.startLogin, noPadding: true),
+                                  startLoading: isloginStart, noPadding: true),
                           ),
                       SizedBox(height: 15.h),
 
                       //forget password
                       TextButton(
                           onPressed: () {
-                      
-                       
+                              Fluttertoast.showToast(msg: "Coming soon..");
                           },
                           child: Text("Forgot the password?",
                           style: textThemeCustom.labelLarge?.copyWith(color: ColorManager.primary),

@@ -7,6 +7,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
+const String PERSON_IMAGE = "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=2940&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D";
 class ProfileScreen extends StatefulWidget {
   final String uid;
   const ProfileScreen({Key? key, required this.uid}) : super(key: key);
@@ -71,7 +72,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             appBar: AppBar(
             
               title: Text(
-                userData['username'],
+                userData['name'],
               ),
               centerTitle: false,
             ),
@@ -86,7 +87,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           CircleAvatar(
                             backgroundColor: Colors.grey,
                             backgroundImage: NetworkImage(
-                              userData['photoUrl'],
+                              userData['photoUrl'] ?? PERSON_IMAGE,
                             ),
                             radius: 40,
                           ),
@@ -175,7 +176,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           top: 15,
                         ),
                         child: Text(
-                          userData['username'],
+                          userData['name'],
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                           ),
@@ -187,7 +188,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           top: 1,
                         ),
                         child: Text(
-                          userData['bio'],
+                          "asdfads"
+                          // userData['bio']
+                          ,
                         ),
                       ),
                     ],
@@ -222,7 +225,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                         return SizedBox(
                           child: Image(
-                            image: NetworkImage(snap['postUrl']),
+                            image: NetworkImage(snap['postImageUrl']),
                             fit: BoxFit.cover,
                           ),
                         );

@@ -160,7 +160,9 @@ class _AddPostScreenState extends State<AddPostScreen> {
                     ),
                   ),
                   SizedBox(height: 10.h),
-                  SubmitBtnWidget(color: Colors.black, onPressed: isLoading? (){} : () async{
+                  SubmitBtnWidget(
+             
+                    color: Colors.black, onPressed: isLoading? (){} : () async{
                     if(_file != null && _descriptionController.text.isNotEmpty){
                       postImage(
                       AuthMethods.uid,
@@ -172,7 +174,7 @@ class _AddPostScreenState extends State<AddPostScreen> {
                     }else {
                       Fluttertoast.showToast(msg: "Image or Description is Empty");
                     }
-                  }, height: 50.h, width: double.maxFinite, startLoading: isLoading, title: '', icon: Icon(FontAwesomeIcons.paperPlane, color: Colors.white,),)
+                  }, height: 50.h, width: double.maxFinite, startLoading: isLoading, title: "Post", icon: Icon(FontAwesomeIcons.paperPlane, color: Colors.white, size: 20.sp),)
                 ],
               ),
             ),
