@@ -56,21 +56,15 @@ class _FeedViewState extends State<FeedView> {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return PlaceHolderWidget();
             }
-            return Column(
-              children: [
-                  //! fix it --> _buildStorySection(),
-                 Expanded(child:  _buildPostCardSection(snapshot,width)),
-              ],
-            )
-            ;
+            return _buildPostCardSection(snapshot,width);
           },
         ),
       ),
     
     floatingActionButton: FloatingActionButton(onPressed: (){
-      Navigator.push(context, MaterialPageRoute(builder: (_) => AddPostScreen()));
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const AddPostScreen()));
     },
-    child: Icon(Icons.add, color: Colors.white)
+    child: const Icon(Icons.add, color: Colors.white)
     
     ),
     );
@@ -80,15 +74,18 @@ class _FeedViewState extends State<FeedView> {
   _buildStorySection(){
     return Story();
   }
+
+
   _buildPostCardSection(snapshot, width){
+    int dataLength = snapshot.data?.docs.length ?? 0;
+
     return ListView.builder(
-            itemCount: snapshot.data!.docs.length,
-            itemBuilder: (ctx, index) => Container(
-             
-              child: PostCard(
-                snap: snapshot.data!.docs[index].data(),
-              ),
+            shrinkWrap: false,
+            itemCount: dataLength,
+            itemBuilder: (ctx, index) => PostCard(
+              snap: snapshot.data!.docs[dataLength - 1 - index].data(),
             ),
           );
   }
+  
 }

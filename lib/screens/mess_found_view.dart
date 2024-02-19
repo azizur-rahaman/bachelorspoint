@@ -61,6 +61,8 @@ class _MessFoundViewState extends State<MessFoundView> {
         backgroundColor: ColorManager.thirdColor,
        
         actions: [
+          messProvider.messModel.messId.isEmpty?
+          Container():
           FirebaseFirestore.instance.collection('messList').doc(messProvider.messModel.messId).collection("userRequest").id.isEmpty
           ? Container()
           :

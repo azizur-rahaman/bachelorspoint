@@ -1,15 +1,15 @@
 import 'package:bachelorspoint/config/color_manager.dart';
-import 'package:bachelorspoint/models/user_model.dart';
-import 'package:bachelorspoint/porviders/user_provider.dart';
 import 'package:bachelorspoint/resources/auth_methods.dart';
 import 'package:bachelorspoint/resources/firestore_methods.dart';
 import 'package:bachelorspoint/screens/social_media/comments_screen.dart';
 import 'package:bachelorspoint/widgets/like_animation.dart';
+import 'package:bachelorspoint/widgets/place_holder_widgets.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
 
 class PostCard extends StatefulWidget {
   final snap;
@@ -60,45 +60,50 @@ class _PostCardState extends State<PostCard> {
 
   @override
   Widget build(BuildContext context) {
-    final UserModel user = Provider.of<UserProvider>(context).user;
-    final width = MediaQuery.of(context).size.width;
 
     return Container(
-      // boundary needed for web
-      decoration: BoxDecoration(
-        // border: Border.all(
-        
-        // ),
-        // color: mobileBackgroundColor,
-      ),
-      padding: const EdgeInsets.symmetric(
-        vertical: 10,
+      
+      
+      padding: EdgeInsets.symmetric(
+        vertical: 10.h,
       ),
       child: Column(
         children: [
           // HEADER SECTION OF THE POST
           Container(
-            padding: const EdgeInsets.symmetric(
-              vertical: 4,
-              horizontal: 16,
+            padding: EdgeInsets.symmetric(
+              vertical: 4.h,
+              horizontal: 16.w,
             ).copyWith(right: 0),
             child: Row(
-              children: <Widget>[
-                CircleAvatar(
-                  radius: 16,
-                  backgroundImage: NetworkImage(
-                    widget.snap['postUserProfileImageUrl'].toString(),
+              children: [
+
+                CachedNetworkImage(
+                  placeholder: (context, url) {
+                    return SizedBox(
+                      height: 160,
+                      width: double.maxFinite,
+                      child: PlaceHolderWidget());
+                  },
+                  imageUrl: widget.snap['postUserProfileImageUrl'].toString(),
+                  imageBuilder: (context, imageProvider) {
+                    
+                   return CircleAvatar(
+                      radius: 16.w,
+                      backgroundImage: imageProvider
+                    );
+                  },
                   ),
-                ),
+
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.only(
-                      left: 8,
+                    padding: EdgeInsets.only(
+                      left: 8.w,
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
+                      children: [
                         Text(
                           widget.snap['name'].toString(),
                           style: const TextStyle(
@@ -118,8 +123,8 @@ class _PostCardState extends State<PostCard> {
                             builder: (context) {
                               return Dialog(
                                 child: ListView(
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 16),
+                                    padding: EdgeInsets.symmetric(
+                                        vertical: 16.h),
                                     shrinkWrap: true,
                                     children: [
                                       'Delete',
@@ -128,9 +133,9 @@ class _PostCardState extends State<PostCard> {
                                           (e) => InkWell(
                                               child: Container(
                                                 padding:
-                                                    const EdgeInsets.symmetric(
-                                                        vertical: 12,
-                                                        horizontal: 16),
+                                                     EdgeInsets.symmetric(
+                                                        vertical: 12.h,
+                                                        horizontal: 16.w),
                                                 child: Text(e),
                                               ),
                                               onTap: () {
@@ -168,14 +173,30 @@ class _PostCardState extends State<PostCard> {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                SizedBox(
-                  height: MediaQuery.of(context).size.height * 0.35,
-                  width: double.infinity,
-                  child: Image.network(
-                    widget.snap['postImageUrl'].toString(),
-                    fit: BoxFit.cover,
-                  ),
-                ),
+
+//! Post Image Section
+
+                 SizedBox(
+                      height: MediaQuery.of(context).size.height * 0.35,
+                      width: double.maxFinite,
+                   child: CachedNetworkImage(
+                    placeholder: (context, url) {
+                      return PlaceHolderWidget();
+                    },
+                    imageUrl: widget.snap['postImageUrl'].toString(),
+                    imageBuilder: (context, imageProvider) {
+                      
+                        return Container(
+                          decoration: BoxDecoration(
+                            image: DecorationImage(image: imageProvider, fit: BoxFit.cover),
+                          ),
+                        );
+                    }
+                    ),
+                 ),
+  
+
+                
                 AnimatedOpacity(
                   duration: const Duration(milliseconds: 200),
                   opacity: isLikeAnimating ? 1 : 0,
@@ -189,10 +210,10 @@ class _PostCardState extends State<PostCard> {
                         isLikeAnimating = false;
                       });
                     },
-                    child: const Icon(
+                    child: Icon(
                       Icons.favorite,
                       color: Colors.red,
-                      size: 100,
+                      size: 100.sp,
                     ),
                   ),
                 ),
@@ -252,11 +273,11 @@ class _PostCardState extends State<PostCard> {
           ),
           //DESCRIPTION AND NUMBER OF COMMENTS
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
+              children: [
                 DefaultTextStyle(
                     style: Theme.of(context)
                         .textTheme
@@ -268,8 +289,8 @@ class _PostCardState extends State<PostCard> {
                     )),
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.only(
-                    top: 8,
+                  padding: EdgeInsets.only(
+                    top: 8.h,
                   ),
                   child: RichText(
                     text: TextSpan(
@@ -290,25 +311,29 @@ class _PostCardState extends State<PostCard> {
                 ),
                 InkWell(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    padding: EdgeInsets.symmetric(vertical: 4.h),
                     child: Text(
                       'View all $commentLen comments',
-                      style: const TextStyle(
-                        fontSize: 16,
+                      style: TextStyle(
+                        fontSize: 16.sp,
                         color: ColorManager.secondary,
                       ),
                     ),
                   ),
-                  onTap: () => Navigator.of(context).push(
+                  onTap: () {
+                    
+                    Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => CommentsScreen(
                         postId: widget.snap['postId'].toString(),
                       ),
-                    ),
-                  ),
+                      ),
+                    );
+
+                  }
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  padding: EdgeInsets.symmetric(vertical: 4.h),
                   child: Text(
                     DateFormat.yMMMd()
                         .format(widget.snap['datePublished'].toDate()),
