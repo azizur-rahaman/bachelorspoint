@@ -56,109 +56,119 @@ class _AiViewState extends State<AiView> {
 
   @override
   Widget build(BuildContext context) {
+
+    double height = MediaQuery.of(context).size.height;
+    double textBoxHeight = height / 9.5;
+
     return Scaffold(
-      body: Column(
-        children: [
-
-          isOnResponseStage
-          ? LinearProgressIndicator()
-          : Container(),
-          SizedBox(height: 10.h),
-
-
-          SizedBox(
-            height: MediaQuery.of(context).size.height - 250.h,
+      body: Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: SingleChildScrollView(
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.end,
-            crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                
-                Container(
-                  height: 50.w, 
-                  width: 50.w,
-                  decoration: BoxDecoration(
-                    color: ColorManager.primary,
-                    borderRadius: BorderRadius.circular(25.w)
-                  ),
-                  child: Center(child: Icon(Icons.auto_awesome, size: 30.sp, color: Colors.white)),
-                ),
-                SizedBox(height: 20.h),
-                _buildDefaultPromtDotWithTitle(
-                  onPressed: () {
-                    comingSoon();
-                  },
-                  dotColor: ColorManager.primary, index: 3),
-                SizedBox(height: 10.h),
-                _buildDefaultPromtDotWithTitle(
-                  onPressed: () {
-                    comingSoon();
-                  },
-                  dotColor: ColorManager.primary, index: 2),
+            children: [
 
-
-                SizedBox(height: 20.h),
-                Container(
-                  height: 50.w, 
-                  width: 50.w,
-                  decoration: BoxDecoration(
-                    color: ColorManager.secondary,
-                    borderRadius: BorderRadius.circular(25.w)
-                  ),
-                  child: Center(child: Icon(Icons.auto_awesome, size: 30.sp, color: Colors.white)),
-                ),
-                SizedBox(height: 20.h),
-                _buildDefaultPromtDotWithTitle(
-                  onPressed: () {
-                    comingSoon();
-                  },
-                  dotColor: ColorManager.secondary, index: 1),
-                SizedBox(height: 10.h),
-                _buildDefaultPromtDotWithTitle(
-                  onPressed: () {
-                    comingSoon();
-                  },
-                  dotColor: ColorManager.secondary, index: 0),
-                
-              ],
-          ),
-          ),
-          Spacer(),
-          Container(
-            padding: EdgeInsets.only(top: 15.h, bottom: 10.h, left: 10.h, right: 10.h),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.only(topLeft: Radius.circular(5.w), topRight: Radius.circular(5.w))
+              isOnResponseStage
+              ? LinearProgressIndicator()
+              : Container(),
+              SizedBox(height: 10.h),
+                        
               
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-            
+              SizedBox(
+                height:  height - (textBoxHeight * 2),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    
+                    Container(
+                      height: 50.w, 
+                      width: 50.w,
+                      decoration: BoxDecoration(
+                        color: ColorManager.primary,
+                        borderRadius: BorderRadius.circular(25.w)
+                      ),
+                      child: Center(child: Icon(Icons.auto_awesome, size: 30.sp, color: Colors.white)),
+                    ),
+                    SizedBox(height: 20.h),
+                    _buildDefaultPromtDotWithTitle(
+                      onPressed: () {
+                        comingSoon();
+                      },
+                      dotColor: ColorManager.primary, index: 3),
+                    SizedBox(height: 10.h),
+                    _buildDefaultPromtDotWithTitle(
+                      onPressed: () {
+                        comingSoon();
+                      },
+                      dotColor: ColorManager.primary, index: 2),
+                            
+                            
+                    SizedBox(height: 20.h),
+                    Container(
+                      height: 50.w, 
+                      width: 50.w,
+                      decoration: BoxDecoration(
+                        color: ColorManager.secondary,
+                        borderRadius: BorderRadius.circular(25.w)
+                      ),
+                      child: Center(child: Icon(Icons.auto_awesome, size: 30.sp, color: Colors.white)),
+                    ),
+                    SizedBox(height: 20.h),
+                    _buildDefaultPromtDotWithTitle(
+                      onPressed: () {
+                        comingSoon();
+                      },
+                      dotColor: ColorManager.secondary, index: 1),
+                    SizedBox(height: 10.h),
+                    _buildDefaultPromtDotWithTitle(
+                      onPressed: () {
+                        comingSoon();
+                      },
+                      dotColor: ColorManager.secondary, index: 0),
+                    
+                  ],
+              ),
+              ),
+      
+//! Ask AI         
               Container(
-                height: 40.h,
-                width: MediaQuery.of(context).size.width - 80,
-                child: Center(
-                  child: TextField(
-                  
-                    decoration: InputDecoration(
-                      hintText: "Ask me anything...",
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(20.w)
-                      )
+                height: textBoxHeight,
+                padding: EdgeInsets.only(top: 15.h, bottom: 15.h, left: 15.w, right: 10.w),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.only(topLeft: Radius.circular(5.w), topRight: Radius.circular(5.w)) 
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                  Container(
+                    height: 40.h,
+                    width: MediaQuery.of(context).size.width - 80.w,
+                    child: Center(
+                      child: TextField(
+                      
+                        decoration: InputDecoration(
+                          hintText: "Ask me anything...",
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(20.w)
+                          )
+                        ),
+                      ),
                     ),
                   ),
+                
+                Container(
+                  child: IconButton(onPressed: () async{
+                    FocusScope.of(context).unfocus();
+                      comingSoon();
+                  }, icon: Icon(FontAwesomeIcons.paperPlane)),
                 ),
+                        ],
+                      ),
               ),
-            
-            Container(
-              child: IconButton(onPressed: () async{
-                  comingSoon();
-              }, icon: Icon(FontAwesomeIcons.paperPlane)),
-            ),
-                    ],
-                  ),
+            ],
           ),
-        ],
+        ),
       ),
 
     );

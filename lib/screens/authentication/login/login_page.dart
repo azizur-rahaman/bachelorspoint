@@ -25,7 +25,7 @@ class _LoginPageState extends State<LoginPage> {
 
   final _passwordController = TextEditingController();
 
-  bool showPassword = false;
+  bool hidePassword = true;
   bool checkBoxValue = false;
   bool isloginStart = false;
 
@@ -85,12 +85,12 @@ class _LoginPageState extends State<LoginPage> {
                           labelText: 'Password',
                           controller: _passwordController,
                           prefixIcon: Icons.lock,
-                          suffixIcon: showPassword
+                          suffixIcon: !hidePassword
                               ? Icons.visibility_outlined
                               : Icons.visibility_off_outlined,
                           suffixIconFunc: () {
                             setState(() {
-                              showPassword = !showPassword;
+                              hidePassword = !hidePassword;
                             });
                           }),
                       SizedBox(height: 10.h),
@@ -100,8 +100,9 @@ class _LoginPageState extends State<LoginPage> {
 
                               InkWell(
                               onTap: isloginStart? (){} : () async {
+                                
+                                FocusScope.of(context).unfocus();
                                 startLogin();
-
                                 if (_formKey.currentState!.validate()) {
                                   bool result = await AuthMethods().loginUser(email: _emailController.text, password: _passwordController.text, context: context);
 
@@ -173,7 +174,7 @@ class _LoginPageState extends State<LoginPage> {
           }
           return null;
         },
-        obscureText: labelText == "Password" ? showPassword : false,
+        obscureText: labelText == "Password" ? hidePassword : false,
         keyboardType: labelText == "Email"
             ? TextInputType.emailAddress
             : TextInputType.text,

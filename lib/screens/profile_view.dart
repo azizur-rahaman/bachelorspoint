@@ -4,6 +4,7 @@ import 'package:bachelorspoint/config/color_manager.dart';
 import 'package:bachelorspoint/porviders/mess_provider.dart';
 import 'package:bachelorspoint/porviders/personal_info_provider.dart';
 import 'package:bachelorspoint/porviders/user_provider.dart';
+import 'package:bachelorspoint/screens/feedback_view.dart';
 import 'package:bachelorspoint/screens/welcome_page.dart';
 import 'package:bachelorspoint/utils/constants.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -194,7 +195,7 @@ class ProfileView extends StatelessWidget {
                   size: 24,
                 ),
                 onPressed: () {
-                  debugPrint("Help/Contact Pressed");
+                  Navigator.push(context, MaterialPageRoute(builder: (_) => FeedBackView()));
                 },
               ),
 

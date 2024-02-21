@@ -4,6 +4,7 @@ import 'package:bachelorspoint/config/color_manager.dart';
 import 'package:bachelorspoint/porviders/user_provider.dart';
 import 'package:bachelorspoint/resources/auth_methods.dart';
 import 'package:bachelorspoint/resources/firestore_methods.dart';
+import 'package:bachelorspoint/utils/constants.dart';
 import 'package:bachelorspoint/utils/picked_image.dart';
 import 'package:bachelorspoint/widgets/submit_btn.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -122,60 +123,62 @@ class _AddPostScreenState extends State<AddPostScreen> {
               backgroundColor: ColorManager.thirdColor,
             ),
         
-            body: Padding(
-              padding: EdgeInsets.only(top: 20.w, right: 20.w, left: 20.w, bottom: MediaQuery.viewInsetsOf(context).bottom),
-              child: Column(
-                children: [
-                  isLoading
-                      ? const LinearProgressIndicator()
-                      : const Padding(padding: EdgeInsets.only(top: 0.0)),
-                  const Divider(),
-                  
-                  _file == null
-                  ? _buildUploadFileSection()
-                  : SizedBox(
-                    child: AspectRatio(
-                      aspectRatio: 16 / 9,
-                      child: Container(
-                        decoration: BoxDecoration(
-                            image: DecorationImage(
-                          fit: BoxFit.cover,
-                          alignment: FractionalOffset.topCenter,
-                          image: MemoryImage(_file!),
-                        )),
+            body: SingleChildScrollView(
+              child: Padding(
+                padding: EdgeInsets.only(top: 20.w, right: 20.w, left: 20.w, bottom: MediaQuery.viewInsetsOf(context).bottom),
+                child: Column(
+                  children: [
+                    isLoading
+                        ? const LinearProgressIndicator()
+                        : const Padding(padding: EdgeInsets.only(top: 0.0)),
+                    const Divider(),
+                    
+                    _file == null
+                    ? _buildUploadFileSection()
+                    : SizedBox(
+                      child: AspectRatio(
+                        aspectRatio: 16 / 9,
+                        child: Container(
+                          decoration: BoxDecoration(
+                              image: DecorationImage(
+                            fit: BoxFit.cover,
+                            alignment: FractionalOffset.topCenter,
+                            image: MemoryImage(_file!),
+                          )),
+                        ),
                       ),
                     ),
-                  ),
-
-                  SizedBox(height: 10.h),
-                  SizedBox(
-                    child: TextField(
-                      controller: _descriptionController,
-                      decoration: const InputDecoration(
-                          hintText: "Write a caption...",
-                          border: InputBorder.none),
-                      minLines: 2,
-                      maxLines: 20,
-                      
+                
+                    SizedBox(height: 10.h),
+                    SizedBox(
+                      child: TextField(
+                        controller: _descriptionController,
+                        decoration: const InputDecoration(
+                            hintText: "Write a caption...",
+                            border: InputBorder.none),
+                        minLines: 2,
+                        maxLines: 20,
+                        
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 10.h),
-                  SubmitBtnWidget(
-             
-                    color: Colors.black, onPressed: isLoading? (){} : () async{
-                    if(_file != null && _descriptionController.text.isNotEmpty){
-                      postImage(
-                      AuthMethods.uid,
-                      userProvider.user.name,
-                      //! fix user photo error
-                      "https://images.unsplash.com/photo-1560250097-0b93528c311a",
-                      );
-                      
-                    }else {
-                      Fluttertoast.showToast(msg: "Image or Description is Empty");
-                    }
-                  }, height: 50.h, width: double.maxFinite, startLoading: isLoading, title: "Post", icon: Icon(FontAwesomeIcons.paperPlane, color: Colors.white, size: 20.sp),)
-                ],
+                    SizedBox(height: 10.h),
+                    SubmitBtnWidget(
+                             
+                      color: Colors.black, onPressed: isLoading? (){} : () async{
+                      if(_file != null && _descriptionController.text.isNotEmpty){
+                        postImage(
+                        AuthMethods.uid,
+                        userProvider.user.name,
+                        //! fix user photo error
+                        DEFAULT_USER_AVATAR_NETWORK,
+                        );
+                        
+                      }else {
+                        Fluttertoast.showToast(msg: "Image or Description is Empty");
+                      }
+                    }, height: 50.h, width: double.maxFinite, startLoading: isLoading, title: "Post", icon: Icon(FontAwesomeIcons.paperPlane, color: Colors.white, size: 20.sp),)
+                  ],
+                ),
               ),
             ),
           );

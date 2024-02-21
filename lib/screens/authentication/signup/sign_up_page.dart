@@ -40,6 +40,39 @@ startSignUp(){
   });
 }
 
+  setDontPassword() {
+    setState(() {
+      dontPassword = !dontPassword;
+    });
+  }
+
+
+
+String? validateForm() {
+  if (_nameController.text.isEmpty ||
+      _emailController.text.isEmpty ||
+      _passwordController.text.isEmpty ||
+      _confirmPasswordController.text.isEmpty) {
+    return "Fill-Up the form correctly";
+  } else if (!isEmailValid(_emailController.text)) {
+    return "Email is not valid!";
+  } else if (_passwordController.text != _confirmPasswordController.text) {
+    return "Password did not match !";
+  }
+  return null;
+}
+
+bool validateAndShowToast() {
+  String? validationResult = validateForm();
+  if (validationResult != null) {
+    Fluttertoast.showToast(msg: validationResult);
+    return false;
+  }
+  return true;
+}
+
+
+
 @override
   void dispose() {
     super.dispose();
@@ -92,25 +125,24 @@ startSignUp(){
                           labelText: 'Password',
                           controller: _passwordController,
                           prefixIcon: Icons.lock,
-                          suffixIcon: watch.dontPassword
+                          suffixIcon: dontPassword
                               ? Icons.visibility_off_outlined
                               : Icons.visibility_outlined,
                           suffixIconFunc: () {
-                            read.setDontPassword(
-                                visiblePassowrd: !watch.dontPassword);
+                            setDontPassword();
                           }),
+
                       SizedBox(height: 15.h),
                       _buildTextFormField(
                           watch: watch,
                           labelText: 'Confirm Password',
                           controller: _confirmPasswordController,
                           prefixIcon: Icons.lock,
-                          suffixIcon: watch.dontPassword
+                          suffixIcon: dontPassword
                               ? Icons.visibility_off_outlined
                               : Icons.visibility_outlined,
                           suffixIconFunc: () {
-                            read.setDontPassword(
-                                visiblePassowrd: !watch.dontPassword);
+                            setDontPassword();
                           }),
                       SizedBox(
                         height: 20.h,
@@ -119,22 +151,33 @@ startSignUp(){
                           ? buildPrimaryButtonNoAnimation(
                               title: "Sign Up", startLoading: true, noPadding : true)
                           : Bounce(
-                              onPressed: () async{
+                              onPressed: 
+                              
+                              () async{
+                                
+
+                                 bool validated = validateAndShowToast();
+                                
                                 startSignUp();
                                 bool result = false;
-                                if(_formKey.currentState!.validate()){
-                                  bool result = await AuthMethods().signUpUser(name: _nameController.text, email: _emailController.text, password: _passwordController.text);
+                                if(validated && _passwordController.text == _confirmPasswordController.text){
+                                  
+                                  debugPrint("0");
+                                  FocusScope.of(context).unfocus();
+
+                                  debugPrint("1");
+
+                                  result = await AuthMethods().signUpUser(name: _nameController.text, email: _emailController.text, password: _passwordController.text);
                                   
                                   if(context.mounted && result){
                                       Fluttertoast.showToast(msg: "User creation success");
                                       Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => HomeView()));
                                   }
+
+                                  debugPrint("2");
                                 }
 
-                                // if registration it not successful
-                                if(context.mounted && result == false){
-                                  startSignUp();
-                                }
+                                startSignUp();
                               },
                               duration: const Duration(milliseconds: 300),
                               child: buildPrimaryButton(
@@ -184,23 +227,9 @@ startSignUp(){
       child: TextFormField(
       
         controller: controller,
-        validator: (value) {
-          if(_nameController.text.isEmpty || _emailController.text.isEmpty || _passwordController.text.isEmpty || _confirmPasswordController.text.isEmpty){
-            Fluttertoast.showToast(msg: "Fill-Up the form correctly");
-          }else
-
-          if(_passwordController.text != _confirmPasswordController.text){
-            Fluttertoast.showToast(msg: "Password did not match !");
-          }else
-
-          if(!isEmailValid(_emailController.text)){
-            Fluttertoast.showToast(msg: "Email is not valid!");
-          }
-          return null;
-        },
         
         obscureText: labelText == "Password" || labelText == "Confirm Password"
-            ? watch.dontPassword
+            ? dontPassword
             : false,
         keyboardType: labelText == "Email"
             ? TextInputType.emailAddress

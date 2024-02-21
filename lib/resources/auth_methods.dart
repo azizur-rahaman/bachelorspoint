@@ -31,7 +31,7 @@ class AuthMethods {
     required String password}) async {
     
     try {
-      
+      debugPrint("su: 1");
         // registering user in auth with email and password
         UserCredential cred = await _auth.createUserWithEmailAndPassword(
           email: email,
@@ -39,7 +39,7 @@ class AuthMethods {
         );
 
 
-
+ debugPrint("su: 2");
         UserModel user = UserModel(name: name, email: email);
 
         // adding user in our database
@@ -47,8 +47,8 @@ class AuthMethods {
             .collection("users")
             .doc(cred.user!.uid)
             .set(user.toJson());
+             debugPrint("su: 3");
         return true;
-      
     } on FirebaseAuth catch (e){
       Fluttertoast.showToast(msg: e.toString());
     } on FirebaseException catch (e) {

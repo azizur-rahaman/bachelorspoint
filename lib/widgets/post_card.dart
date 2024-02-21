@@ -2,6 +2,7 @@ import 'package:bachelorspoint/config/color_manager.dart';
 import 'package:bachelorspoint/resources/auth_methods.dart';
 import 'package:bachelorspoint/resources/firestore_methods.dart';
 import 'package:bachelorspoint/screens/social_media/comments_screen.dart';
+import 'package:bachelorspoint/utils/constants.dart';
 import 'package:bachelorspoint/widgets/like_animation.dart';
 import 'package:bachelorspoint/widgets/place_holder_widgets.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -26,11 +27,20 @@ class _PostCardState extends State<PostCard> {
   int commentLen = 0;
   bool isLikeAnimating = false;
 
+  String? profileImageLink;
+
   @override
   void initState() {
     super.initState();
+    fetchProfileImageLink();
     fetchCommentLen();
   }
+
+fetchProfileImageLink()async{
+  DocumentSnapshot docSnpa = await FirebaseFirestore.instance.collection('users').doc(widget.snap['uid']).get();
+  profileImageLink = docSnpa['photoUrl'];
+  
+}
 
   fetchCommentLen() async {
     try {
@@ -45,7 +55,7 @@ class _PostCardState extends State<PostCard> {
           });
           
     } catch (err) {
-      Fluttertoast.showToast(msg: err.toString());
+      debugPrint("----> Error Found From fectchCommentLen(): $err");
     }
 
   }
@@ -54,16 +64,20 @@ class _PostCardState extends State<PostCard> {
     try {
       await FireStoreMethods().deletePost(postId);
     } catch (err) {
-      Fluttertoast.showToast(msg: err.toString());
+      debugPrint("----> Error Found From deletePost(): $err");
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    bool isPostedByThisUser = widget.snap['uid'] == AuthMethods.uid;
 
     return Container(
-      
-      
+      margin: isPostedByThisUser? EdgeInsets.only(bottom: 5.h, top: 5.h) : null,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10.w),
+        color: isPostedByThisUser? ColorManager.primary.withOpacity(0.2): null
+      ),
       padding: EdgeInsets.symmetric(
         vertical: 10.h,
       ),
@@ -78,22 +92,27 @@ class _PostCardState extends State<PostCard> {
             child: Row(
               children: [
 
-                CachedNetworkImage(
-                  placeholder: (context, url) {
-                    return SizedBox(
-                      height: 160,
-                      width: double.maxFinite,
-                      child: PlaceHolderWidget());
-                  },
-                  imageUrl: widget.snap['postUserProfileImageUrl'].toString(),
-                  imageBuilder: (context, imageProvider) {
-                    
-                   return CircleAvatar(
+                 CircleAvatar(
                       radius: 16.w,
-                      backgroundImage: imageProvider
-                    );
-                  },
-                  ),
+                      backgroundImage: NetworkImage(profileImageLink ?? DEFAULT_USER_AVATAR_NETWORK),
+                    ),
+
+                // CachedNetworkImage(
+                //   placeholder: (context, url) {
+                //     return SizedBox(
+                //       height: 160.h,
+                //       width: double.maxFinite,
+                //       child: const PlaceHolderWidget());
+                //   },
+                //   imageUrl: widget.snap['postUserProfileImageUrl'].toString(),
+                //   imageBuilder: (context, imageProvider) {
+                    
+                //    return CircleAvatar(
+                //       radius: 16.w,
+                //       backgroundImage: imageProvider
+                //     );
+                //   },
+                //   ),
 
                 Expanded(
                   child: Padding(

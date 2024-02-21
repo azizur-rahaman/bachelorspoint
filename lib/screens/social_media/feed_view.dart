@@ -1,5 +1,6 @@
 import 'package:bachelorspoint/config/color_manager.dart';
 import 'package:bachelorspoint/screens/social_media/add_post_screen.dart';
+import 'package:bachelorspoint/utils/constants.dart';
 import 'package:bachelorspoint/widgets/place_holder_widgets.dart';
 import 'package:bachelorspoint/widgets/post_card.dart';
 import 'package:bachelorspoint/widgets/story_widget.dart';
@@ -9,6 +10,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 
 class FeedView extends StatefulWidget {
@@ -19,6 +21,29 @@ class FeedView extends StatefulWidget {
 }
 
 class _FeedViewState extends State<FeedView> {
+
+  // BannerAd? _bannerAd;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // _createBannerAd();
+
+  }
+
+
+  // void _createBannerAd(){
+  //     _bannerAd = BannerAd(size: AdSize.banner, adUnitId: testBannerAdUnitId, 
+  //     listener: BannerAdListener(
+  //       onAdLoaded: (_) => print('Ad loaded.'),
+  //       onAdFailedToLoad: (ad, error) => print('Ad failed to load: $error'),
+  //     ), request: AdRequest());
+
+  //     _bannerAd?.load();
+
+  // }
+
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
@@ -37,13 +62,13 @@ class _FeedViewState extends State<FeedView> {
             onPressed: () {
               Fluttertoast.showToast(msg: "Coming Soon...");
             },
-            icon: Icon(FontAwesomeIcons.bell)),
+            icon: const Icon(FontAwesomeIcons.bell)),
           SizedBox(width: 20.w),
           IconButton(
             onPressed: (){
               Fluttertoast.showToast(msg: "Coming Soon...");
             },
-            icon: FaIcon(FontAwesomeIcons.message)),
+            icon: const FaIcon(FontAwesomeIcons.message)),
           SizedBox(width: 20.w),
           ],
             ),
@@ -82,10 +107,24 @@ class _FeedViewState extends State<FeedView> {
     return ListView.builder(
             shrinkWrap: false,
             itemCount: dataLength,
-            itemBuilder: (ctx, index) => PostCard(
+            itemBuilder: (ctx, index) {
+              
+     
+
+              // if(index == 1 && _bannerAd != null) _bannerAddWidget();
+
+              return PostCard(
               snap: snapshot.data!.docs[dataLength - 1 - index].data(),
-            ),
+            );
+            }
           );
   }
+
+  // _bannerAddWidget(){
+  //   return Container(
+  //     color: Colors.red,
+            
+  //           child: AdWidget(ad: _bannerAd!));
+  // }
   
 }

@@ -88,12 +88,12 @@ class _NoMessFoundWidgetState extends State<NoMessFoundWidget> {
           InkWell(
             onTap: () async{
 
-             
+             FocusScope.of(context).unfocus();
 
               updateStartLoading(true);
               if(_messidController.text.isNotEmpty && _passowrdController.text.isNotEmpty){
                 bool result = await FireStoreMethods().joinMess(messId: _messidController.text, password: _passowrdController.text);
-              
+                
               }else {
                 Fluttertoast.showToast(msg: "Empty field found!");
               }

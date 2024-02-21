@@ -95,7 +95,12 @@ class _CreateMessViewState extends State<CreateMessView> {
           SizedBox(height: 40.h),
           
           InkWell(
-            onTap: () async{
+            onTap: 
+            startLoading
+            ?(){}
+            :() async{
+              
+              FocusScope.of(context).unfocus();
               updateLoading();
 
               if(_nameController.text.isNotEmpty && _messidController.text.isNotEmpty && _passowrdController.text.isNotEmpty){

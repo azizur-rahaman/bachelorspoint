@@ -97,37 +97,43 @@ class _NotificationViewState extends State<NotificationView> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              model.photoUrl != null
-            ? CircleAvatar(backgroundImage: NetworkImage(model.photoUrl.toString()))
-            : CircleAvatar(backgroundImage: AssetImage(DEFAULT_USER_AVATAR)),
-
-            SizedBox(width: 5.w),
+              
+            Container(
+              child: Row(children: [
+                              model.photoUrl != null
+                        ? CircleAvatar(backgroundImage: NetworkImage(model.photoUrl.toString()))
+                        : CircleAvatar(backgroundImage: AssetImage(DEFAULT_USER_AVATAR)),
+                      
+                        SizedBox(width: 10.w),
+                      
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(model.userName, style: TextStyle(color: Colors.black)),
+                          RichText(text: TextSpan(
+                          children: [
+                            TextSpan(text: "wants add ", style: TextStyle(color: Colors.black, fontSize: 8.sp)),
+                            TextSpan(text: "${model.requestedTo}", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                            TextSpan(text: " : ", style: TextStyle(color: Colors.black)),
+                            TextSpan(text: "${model.amount}", style: TextStyle(color: Colors.red)),
+                        ]
+                      ),
+                              ),
+                        ],
+                      ),
+              ]),
+            ),
           
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(model.userName, style: TextStyle(color: Colors.black)),
-              RichText(text: TextSpan(
-              children: [
-                TextSpan(text: "wants to add ", style: TextStyle(color: Colors.black)),
-                TextSpan(text: "${model.requestedTo}", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
-                TextSpan(text: " : ", style: TextStyle(color: Colors.black)),
-                TextSpan(text: "${model.amount}", style: TextStyle(color: Colors.red)),
-            ]
-          ),
-        ),
-            ],
-          ),
-
           
-
-        Row(
+          
+            Row(
+              mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
               onPressed: isStartLoading? (){}
               : () async{ 
                   updateIsStartLoading();
-
+          
                   if(model.requestedTo == "meal"){                   
                     await FireStoreMethods().addMeal(meal: model.amount, context: context, userId: model.userId, messId: model.messId, docId: snapshot.data!.docs[index].id); 
                   }else if(model.requestedTo == "deposit") {
@@ -142,14 +148,14 @@ class _NotificationViewState extends State<NotificationView> {
               IconButton(
                 onPressed: isStartLoading? (){}
               : () async{ 
-
+          
                     updateIsStartLoading();
                     await FireStoreMethods().deleteRequest(messId: model.messId, docId: snapshot.data!.docs[index].id);
                     updateIsStartLoading();
-
+          
               },icon: Icon(FontAwesomeIcons.circleXmark, size: 20.sp, color: Colors.red)),
             ],
-        )
+                  )
             ],
           ),
         );

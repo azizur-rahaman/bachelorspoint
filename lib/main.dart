@@ -17,6 +17,7 @@ import 'package:provider/provider.dart';
 void main() async{
 
   WidgetsFlutterBinding.ensureInitialized();
+  // MobileAds.instance.initialize();
   
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(MultiProvider(

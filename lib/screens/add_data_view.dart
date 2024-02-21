@@ -4,6 +4,7 @@ import 'package:bachelorspoint/porviders/mess_provider.dart';
 import 'package:bachelorspoint/porviders/user_provider.dart';
 import 'package:bachelorspoint/resources/auth_methods.dart';
 import 'package:bachelorspoint/resources/firestore_methods.dart';
+import 'package:bachelorspoint/screens/home_view.dart';
 import 'package:bachelorspoint/utils/constants.dart';
 import 'package:bachelorspoint/widgets/submit_btn.dart';
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
@@ -211,14 +212,24 @@ class _AddDataViewState extends State<AddDataView> {
           ],),
 
           SizedBox(height: 20.h),
-          SubmitBtnWidget(color: Colors.black, onPressed: () async{
+          SubmitBtnWidget(color: Colors.black, onPressed: 
+          startLoadingBazar? 
+          (){} :
+          () async{
               
-              updateStartLoadingBazar();
-
+              FocusScope.of(context).unfocus();
+              updateStartLoadingBazar();             
                 try{
-                  await FireStoreMethods().addRequest(amount: num.parse(_bazarController.text), context: context, requestedTo: "bazar");
+                  bool result = await FireStoreMethods().addRequest(amount: num.parse(_bazarController.text), context: context, requestedTo: "bazar");
+                
+                      if(result && context.mounted){
+                        setState(() {
+                          _bazarController.text = "0.00";
+                        });
+                      }
+                    
                 }catch (error){
-                  Fluttertoast.showToast(msg: "Error fund: $error");
+                      debugPrint("------------> Error Found from _buildDepositAddSection() -> SubmitBtnWidget: $error");
                 }
 
               updateStartLoadingBazar();
@@ -324,13 +335,30 @@ _mealAddWidget({required String userId, required String userName}) {
               ],),
 
               SizedBox(height: 20.h),
-              SubmitBtnWidget(color: Colors.black, onPressed: () async{
+              SubmitBtnWidget(color: Colors.black, onPressed: 
+              startLoadingBazar? 
+              (){} :
+              () async{
+                FocusScope.of(context).unfocus();
 
                 updateStartLoading();
                   try{
-                      await FireStoreMethods().addRequest(amount: meal, context: context, requestedTo: 'meal');
+                      bool result = await FireStoreMethods().addRequest(amount: meal, context: context, requestedTo: 'meal');
+                      
+                      if(result && context.mounted){
+                        setState(() {
+                        meal=0.0;
+                      });
+                      }
+
+                      // if(result){
+                      //   if(context.mounted){
+                      //     Navigator.push(context, MaterialPageRoute(builder: (_) => HomeView()));
+                      //   }
+                      // }
+                  
                   }catch (error){
-                    Fluttertoast.showToast(msg: "Error fund: $error");
+                    debugPrint("------------> Error Found from _mealAddWidget -> SubmitBtnWidget: $error");
                   }
                 updateStartLoading();
 
@@ -399,15 +427,26 @@ _buildDepositAddSection({required TextEditingController controller, required Str
               SizedBox(height: 20.h),
 
               SubmitBtnWidget( //! add deposit
-                color: Colors.black, onPressed: () async{
+                color: Colors.black, onPressed: 
+                startLoading?
+                (){}
+                :() async{
                   
+                  FocusScope.of(context).unfocus();
                   updateStartLoading();
 
                     try{
                       debugPrint("From deposit: ");
-                      await FireStoreMethods().addRequest(amount: num.parse(controller.text), context: context, requestedTo: 'deposit');
+                      bool result = await FireStoreMethods().addRequest(amount: num.parse(controller.text), context: context, requestedTo: 'deposit');
+
+                      if(result && context.mounted){
+                        setState(() {
+                          controller.text = "0.00";
+                        });
+                      }
+                    
                     }catch (error){
-                      Fluttertoast.showToast(msg: "Error fund: $error");
+                      debugPrint("------------> Error Found from _buildDepositAddSection() -> SubmitBtnWidget: $error");
                     }
 
                   updateStartLoading();
@@ -432,7 +471,7 @@ _buildDepositAddSection({required TextEditingController controller, required Str
                     padding: EdgeInsets.all(10.w),
                     decoration: BoxDecoration(
                           color: color 
-                          ?? (activeSection != index? ColorManager.secondary:null),
+                          ?? (activeSection != index? null:ColorManager.secondary),
                           borderRadius: BorderRadius.circular(10.w),
                       
                     ),
