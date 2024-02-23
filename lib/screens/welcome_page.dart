@@ -24,8 +24,8 @@ class _WelcomePageState extends State<WelcomePage> {
   int currentIndex = 0;
 
   List<String> textList = [
-    "Magic begins here\nintroducing \nBachelors Point.",
-    "Welcome to Bachelors Point.",
+    "Magic begins here\nintroducing \nBachelors Spot.",
+    "Welcome to Bachelors Spot.",
     "Say goodbye to messy meals, hello to happy hours."
   ];
   List<String> imagePathList = [

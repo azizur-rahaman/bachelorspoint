@@ -2,7 +2,6 @@ import 'package:bachelorspoint/config/app_theme.dart';
 import 'package:bachelorspoint/config/color_manager.dart';
 import 'package:bachelorspoint/resources/init_data.dart';
 import 'package:bachelorspoint/screens/authentication/authentication_cheker.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
