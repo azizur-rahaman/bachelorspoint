@@ -52,6 +52,20 @@
 
 ---
 
+## 🎬 Video Demo
+
+<p align="center">
+  <a href="assets/screenshots/video-presentation.mp4">
+    <img src="assets/screenshots/main-screenshots.png" alt="Watch Video Demo" width="600"/>
+  </a>
+  <br/>
+  <sub>👆 <b>Click to watch the full video presentation</b></sub>
+</p>
+
+> 📹 **Note:** To watch the video demo, clone the repository and open `assets/screenshots/video-presentation.mp4`, or download it directly from the repository.
+
+---
+
 ## 🌟 About The Project
 
 **BachelorsPoint** is a comprehensive mobile application designed to simplify meal and expense management for bachelors living together in shared accommodations (commonly known as "Mess" in South Asian countries). The app brings together financial tracking, social connectivity, and AI-powered health suggestions in one seamless platform.
