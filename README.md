@@ -55,16 +55,13 @@
 ## 🎬 Video Demo
 
 <p align="center">
-  <a href="assets/screenshots/video-presentation.mp4">
-    <img src="assets/screenshots/main-screenshots.png" alt="Watch Video Demo" width="600"/>
-  </a>
-  <br/>
-  <sub>👆 <b>Click to watch the full video presentation</b></sub>
+  <img src="assets/screenshots/video-presentation.gif" alt="App Demo" width="100%"/>
 </p>
 
-> 📹 **Note:** To watch the video demo, clone the repository and open `assets/screenshots/video-presentation.mp4`, or download it directly from the repository.
+> 📹 **Note:** This GIF has no sound. For the full experience with audio, [download the MP4 video here](assets/screenshots/video-presentation.mp4).
 
----
+--- 
+
 
 ## 🌟 About The Project
 
