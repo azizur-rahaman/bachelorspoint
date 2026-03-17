@@ -1,47 +1,27 @@
 import 'package:bachelorspoint/config/app_theme.dart';
-import 'package:bachelorspoint/firebase_options.dart';
-import 'package:bachelorspoint/porviders/login_options_provider.dart';
-import 'package:bachelorspoint/porviders/login_provider.dart';
-import 'package:bachelorspoint/porviders/mess_provider.dart';
-import 'package:bachelorspoint/porviders/personal_info_provider.dart';
-import 'package:bachelorspoint/porviders/sign_up_provider.dart';
-import 'package:bachelorspoint/porviders/user_provider.dart';
-import 'package:bachelorspoint/porviders/welcome_provider.dart';
-import 'package:bachelorspoint/screens/splash_screen.dart';
-import 'package:google_sign_in/google_sign_in.dart';
-import 'package:bachelorspoint/utils/constants.dart';
-import 'package:firebase_core/firebase_core.dart';
+import 'package:bachelorspoint/config/dependency_injection.dart';
+import 'package:bachelorspoint/features/auth/presentation/providers/auth_provider.dart';
+import 'package:bachelorspoint/features/mess/presentation/providers/mess_provider.dart';
+import 'package:bachelorspoint/features/social/presentation/providers/social_provider.dart';
+import 'package:bachelorspoint/features/home/presentation/pages/splash_page.dart';
+import 'package:bachelorspoint/core/constants/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 
-void main() async{
-
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // MobileAds.instance.initialize();
-  
-  try {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-    // On web, initialization might hang without a Client ID.
-    await GoogleSignIn.instance.initialize();
-  } catch (e) {
-    debugPrint("Initialization error: $e");
-  }
+  await initDI();
 
   runApp(MultiProvider(
     key: multiProviderKey,
     providers: [
-      ChangeNotifierProvider(create: (_) => LoginProvider()),
-      ChangeNotifierProvider(create: (_) => LoginOptionsProvider()),
-      ChangeNotifierProvider(create: (_) => SignUpProvider()),
-      ChangeNotifierProvider(create: (_) => WelcomeProvider()),
-      ChangeNotifierProvider(create: (_) => UserProvider()),
-      ChangeNotifierProvider(create: (_) => MessProvider()),
-      ChangeNotifierProvider(create: (_) => PersonalInfoProvider()),
+      ChangeNotifierProvider(create: (_) => sl<AuthProvider>()),
+      ChangeNotifierProvider(create: (_) => sl<MessProvider>()),
+      ChangeNotifierProvider(create: (_) => sl<SocialProvider>()),
     ],
     builder: (context, child) => const BachelorsPoint(),
-   
-    ));
+  ));
 }
 
 class BachelorsPoint extends StatelessWidget {
@@ -50,7 +30,7 @@ class BachelorsPoint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ScreenUtilInit(
-      designSize: const Size(360, 690),
+      designSize: const Size(393, 852),
       minTextAdapt: true,
       splitScreenMode: true,
       // Use builder only if you need to use library outside ScreenUtilInit context
